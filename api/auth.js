@@ -11,7 +11,7 @@
 // POST ?op=saveuser {id?,name,email,role,dept,active,admin?} -> { user, link? }
 // POST ?op=link     {id}        -> { link }       new set-password link (7 days)
 const L = require('./_lib');
-const VALID_ROLES = ['pm', 'dept', 'sales', 'mgmt'];
+const VALID_ROLES = ['pm', 'dept', 'sales', 'mgmt', 'view'];
 const INVITE_DAYS = 7;
 
 function origin(req) { const h = req.headers['x-forwarded-host'] || req.headers.host || 'meplprodplan.vercel.app'; return 'https://' + h; }

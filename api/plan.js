@@ -14,6 +14,7 @@ const same = (a, b) => canon(a) === canon(b);
 function checkChange(user, cur, next) {
   if (user.is_admin || user.role === 'pm') return '';
   if (user.role === 'mgmt') return 'Management accounts can view the plan but not change it.';
+  if (user.role === 'view') return 'View-only accounts can see the plan but not change it.';
   const keys = new Set([...Object.keys(cur || {}), ...Object.keys(next || {})]);
   const changed = [...keys].filter(k => k !== 'history' && !same((cur || {})[k], (next || {})[k]));
   if (user.role === 'sales') {

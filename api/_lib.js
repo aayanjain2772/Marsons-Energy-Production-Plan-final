@@ -7,7 +7,7 @@ const url = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL || process
 let sql = url ? neon(url) : null;
 const COOKIE = 'mepl_s';
 const SESSION_DAYS = 30;
-const ROLES = { pm: 'Production Head', dept: 'Supervisor', sales: 'Sales Team', mgmt: 'Management' };
+const ROLES = { pm: 'Production Head', dept: 'Supervisor', sales: 'Sales Team', mgmt: 'Management', view: 'Others' };
 
 let ready = null;
 function setup() {
