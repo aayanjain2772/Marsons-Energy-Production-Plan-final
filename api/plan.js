@@ -1,82 +1,97 @@
-// Shared plan storage for the Marsons Production Planning app.
+// Shared plan storage for the Marsons Production Planning app. Needs a signed-in user (see api/auth).
 // GET  /api/plan            -> { version, data, savedAt }
-// PUT  /api/plan            body { version, data } -> { version } | 409 { version }
-// GET  /api/plan?history=1  -> list of saved versions (backup / undo)
-// GET  /api/plan?version=N  -> that saved version's data
-// If PLAN_KEY is set in Vercel, every request must send header X-Plan-Key with that value.
-const { neon } = require('@neondatabase/serverless');
+// GET  /api/plan?v=1        -> { version, savedAt }          cheap check used for live updates
+// PUT  /api/plan            body { version, data } -> { version } | 409 { version } | 403 { error }
+// GET  /api/plan?history=1  -> list of saved versions;  GET /api/plan?version=N -> that version (Production Head / owner)
+const L = require('./_lib');
+const DEPT_NAMES = { lv: 'LV Winding', hv: 'HV Winding', core: 'Core Assembly', cca: 'CCA', tank: 'Tank Up', oven: 'Ovening', test: 'Testing' };
+const deptName = (data, k) => (data && data.customDepts && data.customDepts[k] && (data.customDepts[k].name || data.customDepts[k])) || DEPT_NAMES[k] || k;
+// Postgres jsonb re-orders object keys, so compare with keys sorted.
+const canon = x => Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}' : JSON.stringify(x === undefined ? null : x);
+const same = (a, b) => canon(a) === canon(b);
 
-const url = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL || process.env.NEON_POSTGRES_URL || process.env.POSTGRES_URL;
-const sql = url ? neon(url) : null;
-let ready = null;
-
-function setup() {
-  if (!ready) ready = (async () => {
-    await sql`CREATE TABLE IF NOT EXISTS plan (id int PRIMARY KEY, version int NOT NULL, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now())`;
-    await sql`CREATE TABLE IF NOT EXISTS plan_history (id bigserial PRIMARY KEY, version int NOT NULL, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now(), who text)`;
-    await sql`CREATE INDEX IF NOT EXISTS plan_history_saved ON plan_history (saved_at)`;
-  })().catch(e => { ready = null; throw e; });
-  return ready;
+// What each role may change. Production Head and the owner may change anything.
+function checkChange(user, cur, next) {
+  if (user.is_admin || user.role === 'pm') return '';
+  if (user.role === 'mgmt') return 'Management accounts can view the plan but not change it.';
+  const keys = new Set([...Object.keys(cur || {}), ...Object.keys(next || {})]);
+  const changed = [...keys].filter(k => k !== 'history' && !same((cur || {})[k], (next || {})[k]));
+  if (user.role === 'sales') {
+    const monthsOnly = () => { const a = { ...(cur.settings || {}) }, b = { ...(next.settings || {}) }; delete a.extraMonths; delete b.extraMonths; return same(a, b); };
+    const bad = changed.filter(k => k !== 'orders' && k !== 'plans' && !(k === 'settings' && monthsOnly())); if (bad.length) return 'Sales accounts can only change orders.';
+    if (changed.includes('plans')) {
+      const A = cur.plans || [], B = next.plans || [];
+      if (A.length !== B.length) return 'Sales accounts cannot add or remove production jobs.';
+      for (const p of B) { const o = A.find(x => x.id === p.id); if (!o) return 'Sales accounts cannot add production jobs.';
+        const strip = x => { const y = { ...x }; delete y.start; delete y.target; return y; }; if (!same(strip(o), strip(p))) return 'Sales accounts can only update a job’s start and delivery dates.'; }
+    }
+    return '';
+  }
+  if (user.role === 'dept') {
+    const bad = changed.filter(k => k !== 'overrides'); if (bad.length) return 'Supervisor accounts can only record Start, Done and delays.';
+    const A = cur.overrides || {}, B = next.overrides || {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+      if (same(A[k], B[k])) continue;
+      const [pid, , stage] = k.split('|'); const plan = (next.plans || []).find(p => p.id === pid) || (cur.plans || []).find(p => p.id === pid);
+      const st = plan && (plan.stages || []).find(s => s.key === stage);
+      if (!st || st.dept !== user.dept) return 'You can only update ' + deptName(next, user.dept) + ' work.';
+    }
+    return '';
+  }
+  return 'This account cannot change the plan.';
 }
 
-function send(res, code, obj) {
-  res.statusCode = code;
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify(obj));
-}
-
-async function readBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
-  const chunks = []; for await (const c of req) chunks.push(c);
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+// History is append-only from the app; new entries are stamped with the real signed-in user.
+function stampHistory(user, cur, next) {
+  const seen = new Set(((cur && cur.history) || []).map(h => canon([h.t, h.what])));
+  const by = L.who(user, deptName(next, user.dept));
+  (next.history || []).forEach(h => { if (h && !seen.has(canon([h.t, h.what]))) h.who = by; });
 }
 
 module.exports = async (req, res) => {
   try {
-    if (!sql) return send(res, 500, { error: 'Database is not connected (NEON_DATABASE_URL missing).' });
-    const key = (process.env.PLAN_KEY || '').trim();
-    if (key && (req.headers['x-plan-key'] || '').trim() !== key) return send(res, 401, { error: 'Wrong data key' });
-    await setup();
+    await L.setup();
+    const user = await L.currentUser(req);
+    if (!user) return L.send(res, 401, { error: 'Not signed in' });
+    const sql = L.sql, q = req.query || {};
 
     if (req.method === 'GET') {
-      const q = req.query || {};
-      if (q.history) {
-        const rows = await sql`SELECT version, saved_at, who, length(data::text) AS bytes FROM plan_history ORDER BY id DESC LIMIT 500`;
-        return send(res, 200, { history: rows });
-      }
-      if (q.version) {
+      if (q.v) { const r = await sql`SELECT version, saved_at FROM plan WHERE id = 1`; return L.send(res, 200, r.length ? { version: r[0].version, savedAt: r[0].saved_at } : { version: 0 }); }
+      if (q.history || q.version) {
+        if (!(user.is_admin || user.role === 'pm')) return L.send(res, 403, { error: 'Only the Production Head can open old versions.' });
+        if (q.history) { const rows = await sql`SELECT version, saved_at, who, length(data::text) AS bytes FROM plan_history ORDER BY id DESC LIMIT 500`; return L.send(res, 200, { history: rows }); }
         const rows = await sql`SELECT version, data, saved_at FROM plan_history WHERE version = ${+q.version} ORDER BY id DESC LIMIT 1`;
-        return rows.length ? send(res, 200, rows[0]) : send(res, 404, { error: 'No such version' });
+        return rows.length ? L.send(res, 200, rows[0]) : L.send(res, 404, { error: 'No such version' });
       }
       const rows = await sql`SELECT version, data, saved_at FROM plan WHERE id = 1`;
-      if (!rows.length) return send(res, 200, { version: 0, data: null });
-      return send(res, 200, { version: rows[0].version, data: rows[0].data, savedAt: rows[0].saved_at });
+      if (!rows.length) return L.send(res, 200, { version: 0, data: null });
+      return L.send(res, 200, { version: rows[0].version, data: rows[0].data, savedAt: rows[0].saved_at });
     }
 
     if (req.method === 'PUT' || req.method === 'POST') {
-      const body = await readBody(req);
+      const body = await L.readBody(req);
       const base = +body.version || 0, data = body.data;
-      if (!data || typeof data !== 'object' || !Array.isArray(data.orders) || !Array.isArray(data.plans)) return send(res, 400, { error: 'Not a valid plan' });
+      if (!data || typeof data !== 'object' || !Array.isArray(data.orders) || !Array.isArray(data.plans)) return L.send(res, 400, { error: 'Not a valid plan' });
+      const curRows = await sql`SELECT version, data FROM plan WHERE id = 1`; const cur = curRows[0];
+      if (cur && cur.version !== base) return L.send(res, 409, { error: 'Someone else saved first', version: cur.version });
+      if (!cur && base !== 0) return L.send(res, 409, { error: 'Someone else saved first', version: 0 });
+      if (!cur && !(user.is_admin || user.role === 'pm')) return L.send(res, 403, { error: 'The Production Head has to open the plan first.' });
+      if (cur) { const why = checkChange(user, cur.data, data); if (why) return L.send(res, 403, { error: why, version: cur.version }); }
+      stampHistory(user, cur && cur.data, data);
       const json = JSON.stringify(data);
       let rows = await sql`UPDATE plan SET data = ${json}::jsonb, version = version + 1, saved_at = now() WHERE id = 1 AND version = ${base} RETURNING version`;
       if (!rows.length && base === 0) rows = await sql`INSERT INTO plan (id, version, data) VALUES (1, 1, ${json}::jsonb) ON CONFLICT (id) DO NOTHING RETURNING version`;
-      if (!rows.length) {
-        const cur = await sql`SELECT version FROM plan WHERE id = 1`;
-        return send(res, 409, { error: 'Someone else saved first', version: cur.length ? cur[0].version : 0 });
-      }
+      if (!rows.length) { const c = await sql`SELECT version FROM plan WHERE id = 1`; return L.send(res, 409, { error: 'Someone else saved first', version: c.length ? c[0].version : 0 }); }
       const v = rows[0].version;
-      const who = ((data.history || [])[0] || {}).who || null;
-      await sql`INSERT INTO plan_history (version, data, who) VALUES (${v}, ${json}::jsonb, ${who})`;
+      await sql`INSERT INTO plan_history (version, data, who) VALUES (${v}, ${json}::jsonb, ${L.who(user, deptName(data, user.dept))})`;
       // Keep every version for 30 days, then one per day forever.
       if (v % 50 === 0) await sql`DELETE FROM plan_history WHERE saved_at < now() - interval '30 days' AND id NOT IN (SELECT DISTINCT ON (saved_at::date) id FROM plan_history ORDER BY saved_at::date, saved_at DESC)`;
-      return send(res, 200, { version: v });
+      return L.send(res, 200, { version: v, data: json.length < 400000 ? data : undefined });
     }
 
     res.setHeader('Allow', 'GET, PUT');
-    return send(res, 405, { error: 'Method not allowed' });
+    return L.send(res, 405, { error: 'Method not allowed' });
   } catch (e) {
-    return send(res, 500, { error: 'Server error', detail: String(e && e.message || e).slice(0, 300) });
+    return L.send(res, 500, { error: 'Server error', detail: String(e && e.message || e).slice(0, 300) });
   }
 };

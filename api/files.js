@@ -4,8 +4,9 @@
 //   GET  /api/files?op=open&path=...                    -> { url }           (short-lived signed download link)
 //   POST /api/files?op=delete  body { path }            -> { ok: true }
 //   GET  /api/files?op=status                           -> { ready: true|false }
-// Every request needs header X-Plan-Key when PLAN_KEY is set (same key as the shared plan).
+// Every request needs a signed-in user. Anyone signed in can open files; Sales and the Production Head can add or remove them.
 const { issueSignedToken, presignUrl } = require('@vercel/blob');
+const L = require('./_lib');
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB per file
 
@@ -33,9 +34,12 @@ const safeName = n => String(n || 'file').normalize('NFKD').replace(/[^\w.\- ]+/
 
 module.exports = async (req, res) => {
   try {
-    const key = (process.env.PLAN_KEY || '').trim();
-    if (key && (req.headers['x-plan-key'] || '').trim() !== key) return send(res, 401, { error: 'Wrong data key' });
+    await L.setup();
+    const user = await L.currentUser(req);
+    if (!user) return send(res, 401, { error: 'Not signed in' });
     const q = req.query || {}, op = q.op || '';
+    const canEdit = user.is_admin || user.role === 'pm' || user.role === 'sales';
+    if ((op === 'upload' || op === 'delete') && !canEdit) return send(res, 403, { error: 'Only Sales and the Production Head can add or remove documents.' });
     if (op === 'status') return send(res, 200, { ready: blobReady() });
     if (!blobReady()) return send(res, 503, { error: 'File storage is not set up yet (no Blob store connected).' });
 
