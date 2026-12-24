@@ -1,0 +1,1199 @@
+</helmet>
+<div style="min-height:100vh;">
+<style>
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header, [data-noprint="1"] { display: none !important; }
+  .mx-printhead { display: block !important; margin-bottom: 6px; }
+  .mx-printsign { display: flex !important; }
+  .mx-grid { overflow: visible !important; border: none !important; border-radius: 0 !important; }
+  .mx-grid > div { min-width: 0 !important; width: 1240px; zoom: 0.8; }
+  .mx-printsign { padding-top: 10px !important; }
+  .mx-grid input, .mx-grid select { border: none !important; background: transparent !important; box-shadow: none !important; }
+  .mx-sticky { position: static !important; }
+  .mx-grid [style*="grid-template-columns"] { break-inside: avoid; min-height: 0 !important; padding-top: 3px !important; padding-bottom: 3px !important; }
+  .mx-grid input { height: 22px !important; }
+  .mx-pagehead { display: none !important; }
+  main { padding: 0 !important; gap: 6px !important; }
+}
+
+.mx-kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mx-kbig{grid-column:span 3}.mx-ksm{grid-column:span 2}
+@media (max-width:720px){.mx-kgrid{grid-template-columns:1fr 1fr 1fr;gap:8px}.mx-kbig{grid-column:span 3}.mx-ksm{grid-column:span 1}.mx-ksm{padding:12px 10px !important}}
+.mx-tile{transition:border-color .12s,box-shadow .12s}.mx-tile:hover{border-color:#B9BDCA!important;box-shadow:0 1px 3px rgba(20,24,40,.06)}
+.mx-row{transition:background-color .1s}.mx-row:hover{background:#F8F8FC!important}
+.mx-scroll{max-height:calc(100vh - 150px);overflow:auto!important}
+.mx-sticky{position:sticky;top:0;z-index:3}
+.mx-sum{display:grid;grid-template-columns:118px 1fr;gap:8px 14px;align-items:baseline}
+@media (max-width:560px){.mx-sum{grid-template-columns:1fr;gap:2px}}
+.mx-sect{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #E3E6EC;border-radius:12px;background:#FAFAFC;cursor:pointer;text-align:left}
+.mx-sect:hover{border-color:#C9CCD8;background:#F5F5FA}
+@media (max-width:560px){.mx-fgrid{grid-template-columns:minmax(0,1fr)!important;padding:16px!important}.mx-fgrid>*{grid-column:1/-1!important;min-width:0}}
+</style>
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;"><img src="eaa8563d-3962-4809-be4d-9fe2baa33cc5" alt="Marsons Energy" style="width:220px;height:auto;"></div>
+</sc-if>
+
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;background:#fff;display:flex;flex-direction:column;align-items:center;padding:32px 20px;gap:24px;">
+    <img src="eaa8563d-3962-4809-be4d-9fe2baa33cc5" alt="Marsons Energy" style="width:min(220px,56vw);height:auto;margin-top:auto;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <div style="font-size:12px;letter-spacing:.34em;color:#179447;font-weight:700;">MARSONS ENERGY · JAIPUR</div>
+      <h1 style="margin:0;font-size:clamp(28px,4.4vw,48px);font-weight:800;color:#2E2477;letter-spacing:.01em;line-height:1.05;">PRODUCTION PLANNING SYSTEM</h1>
+    </div>
+    <div style="width:min(440px,100%);background:#F7F8FA;border:1px solid #E3E6EC;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;margin-bottom:auto;">
+      <div style="display:flex;flex-direction:column;gap:4px;"><div style="font-size:19px;font-weight:800;color:#1B1E28;">{{ aTitle }}</div><div style="font-size:13.5px;color:#5D6372;line-height:1.45;">{{ aSub }}</div></div>
+      <sc-if value="{{ aWho }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <sc-for list="{{ whoCards }}" as="w" hint-placeholder-count="4"><button sc-camel-on-click="{{ w.onClick }}" aria-pressed="{{ w.on }}" style="min-height:74px;border-radius:12px;border:1.5px solid {{ w.bd }};background:{{ w.bg }};color:{{ w.fg }};padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;cursor:pointer;"><span style="font-size:16px;font-weight:800;">{{ w.label }}</span><span style="font-size:12.5px;font-weight:600;color:{{ w.sub }};">{{ w.desc }}</span></button></sc-for>
+      </div></sc-if>
+      <sc-if value="{{ aSetup }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Your full name<input value="{{ aName }}" sc-camel-on-change="{{ onAName }}" autocomplete="name" placeholder="e.g. Aayan Jain" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aInvite }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;font-weight:700;color:#2E2477;">{{ aEmail }}</div></sc-if>
+      <sc-if value="{{ aPicked }}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Email<input type="email" value="{{ aEmail }}" sc-camel-on-change="{{ onAEmail }}" sc-camel-on-key-down="{{ onAKeyDown }}" autocomplete="username" inputmode="email" placeholder="name@company.com" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aSetup }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Email<input type="email" value="{{ aEmail }}" sc-camel-on-change="{{ onAEmail }}" autocomplete="username" inputmode="email" placeholder="name@company.com" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aShowForm }}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Password<input type="password" value="{{ aPass }}" sc-camel-on-change="{{ onAPass }}" sc-camel-on-key-down="{{ onAKeyDown }}" autocomplete="current-password" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aInvite }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Type the password again<input type="password" value="{{ aPass2 }}" sc-camel-on-change="{{ onAPass2 }}" sc-camel-on-key-down="{{ onAKeyDown }}" autocomplete="new-password" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aSetup }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Type the password again<input type="password" value="{{ aPass2 }}" sc-camel-on-change="{{ onAPass2 }}" autocomplete="new-password" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Data key (the PLAN_KEY set in Vercel)<input type="password" value="{{ aKey }}" sc-camel-on-change="{{ onAKey }}" sc-camel-on-key-down="{{ onAKeyDown }}" autocomplete="off" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;"></label></sc-if>
+      <sc-if value="{{ aErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:13.5px;font-weight:700;color:#B3261E;line-height:1.4;">{{ aErr }}</div></sc-if>
+      <sc-if value="{{ aShowForm }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ aSubmit }}" disabled="{{ aBusy }}" style="width:100%;height:56px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-size:17px;font-weight:700;cursor:pointer;">{{ aBtn }}</button></sc-if>
+      <sc-if value="{{ aLogin }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ aShowForgot }}" style="align-self:center;border:none;background:none;color:#5D6372;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px;">Forgot your password or first time here?</button></sc-if>
+      <sc-if value="{{ aForgot }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#3A3F4E;background:#fff;border:1px solid #E3E6EC;border-radius:12px;padding:12px;line-height:1.5;">Ask the Production Head (Team &amp; backups page) to send you a set-password link. Open it, choose your password, and you are signed in. The link works once and lasts 7 days.</div></sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isSplash }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;background:#fff;display:flex;flex-direction:column;align-items:center;padding:32px 20px;gap:28px;">
+    <img src="eaa8563d-3962-4809-be4d-9fe2baa33cc5" alt="Marsons Energy" style="width:min(240px,60vw);height:auto;margin-top:auto;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <div style="font-size:12px;letter-spacing:.34em;color:#179447;font-weight:700;">MARSONS ENERGY · JAIPUR</div>
+      <h1 style="margin:0;font-size:clamp(30px,4.6vw,52px);font-weight:800;color:#2E2477;letter-spacing:.01em;line-height:1.05;">PRODUCTION PLANNING SYSTEM</h1>
+      <div style="font-size:18px;color:#5D6372;">Integrated Factory Production Management</div>
+    </div>
+    <div style="width:min(900px,100%);display:flex;flex-direction:column;gap:16px;margin-bottom:auto;">
+      <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;">
+          <div style="font-size:13px;font-weight:700;color:#5D6372;letter-spacing:.06em;">DEPARTMENT TABLET</div>
+          <div style="font-size:28px;font-weight:800;color:#2E2477;">{{ lockName }}</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showRoles }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;font-weight:700;color:#5D6372;text-align:center;letter-spacing:.06em;">WHO ARE YOU?</div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;">
+        <sc-for list="{{ roleCards }}" as="r" hint-placeholder-count="4">
+          <button sc-camel-on-click="{{ r.onClick }}" style="text-align:left;cursor:pointer;padding:18px;border-radius:14px;border:2px solid {{ r.bd }};background:{{ r.bg }};display:flex;flex-direction:column;gap:8px;min-height:110px;">
+            <div style="font-size:17px;font-weight:700;color:#1B1E28;">{{ r.label }}</div>
+            <div style="font-size:13px;color:#5D6372;line-height:1.45;">{{ r.desc }}</div>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ pickIsDept }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <span style="font-size:14px;color:#5D6372;font-weight:600;">Your department</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <sc-for list="{{ deptPick }}" as="d" hint-placeholder-count="7">
+              <button sc-camel-on-click="{{ d.onClick }}" style="height:42px;padding:0 14px;border-radius:999px;border:1px solid {{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};font-size:14px;font-weight:600;cursor:pointer;">{{ d.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasPick }}" hint-placeholder-val="{{ false }}">
+        <div style="align-self:center;width:min(460px,100%);background:#F7F8FA;border:1px solid #E3E6EC;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:15px;font-weight:800;color:#1B1E28;">{{ pickTitle }}</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Your name
+            <input value="{{ loginName }}" sc-camel-on-change="{{ onLoginName }}" sc-camel-on-key-down="{{ onLoginKey }}" autocomplete="name" placeholder="e.g. Ramesh Kumar" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#1B1E28;">
+          </label>
+          <sc-if value="{{ needPin }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">PIN
+              <input type="password" inputmode="numeric" autocomplete="off" value="{{ loginPin }}" sc-camel-on-change="{{ onLoginPin }}" sc-camel-on-key-down="{{ onLoginKey }}" placeholder="••••" style="height:52px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:22px;letter-spacing:.3em;background:#fff;color:#1B1E28;">
+            </label>
+          </sc-if>
+          <sc-if value="{{ loginErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:13.5px;font-weight:700;color:#B3261E;">{{ loginErr }}</div></sc-if>
+          <button sc-camel-on-click="{{ enter }}" style="height:56px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-size:17px;font-weight:700;cursor:pointer;">Sign in →</button>
+        </div>
+      </sc-if>
+      <div style="display:flex;justify-content:center;gap:16px;">
+        <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ otherUser }}" style="border:none;background:none;color:#5D6372;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;padding:10px;">Sign in as someone else</button></sc-if>
+        <sc-if value="{{ canBackToLock }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ backToLock }}" style="border:none;background:none;color:#5D6372;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;padding:10px;">Back to {{ lockName }} sign-in</button></sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+  <header data-noprint="1" style="background:#fff;border-bottom:1px solid #E3E6EC;position:sticky;top:0;z-index:20;">
+    <div style="max-width:1400px;margin:0 auto;padding:10px clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:16px;">
+      <img src="eaa8563d-3962-4809-be4d-9fe2baa33cc5" alt="Marsons Energy" style="height:34px;width:auto;">
+      <div style="font-size:11px;letter-spacing:.14em;color:#8A90A0;font-weight:700;flex:1;">PRODUCTION PLANNING</div>
+      <span title="{{ syncTxt }}" style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5D6372;font-weight:600;white-space:nowrap;"><span style="width:9px;height:9px;border-radius:50%;background:{{ syncDot }};"></span><span data-hide-narrow="1">{{ syncTxt }}</span></span>
+      <span style="font-size:13.5px;font-weight:700;color:#2E2477;text-align:right;" data-hide-narrow="1">{{ roleLabel }}</span>
+      <button sc-camel-on-click="{{ switchRole }}" style="border:1px solid #E3E6EC;background:#F7F8FA;border-radius:10px;height:42px;padding:0 14px;font-size:13.5px;font-weight:700;color:#2E2477;cursor:pointer;white-space:nowrap;">Sign out</button>
+    </div>
+    <nav style="max-width:1400px;margin:0 auto;padding:0 clamp(12px,2.4vw,28px);display:flex;gap:4px;overflow-x:auto;">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+        <button sc-camel-on-click="{{ n.onClick }}" style="flex-shrink:0;border:none;border-radius:10px;margin:6px 0 8px;background:{{ n.line }};cursor:pointer;padding:10px 14px;color:{{ n.fg }};font-size:15px;font-weight:{{ n.fw }};white-space:nowrap;display:flex;gap:8px;align-items:center;">{{ n.label }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FCE9E7;color:#B3261E;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">{{ n.badge }}</span></sc-if></button>
+      </sc-for>
+    </nav>
+  </header>
+  <main style="max-width:1400px;margin:0 auto;padding:clamp(16px,2.4vw,28px);display:flex;flex-direction:column;gap:18px;">
+    <sc-if value="{{ bkWarn }}" hint-placeholder-val="{{ false }}"><div data-noprint="1" role="status" style="background:#FFF4DC;border:1px solid #EBC67A;color:#6B4A00;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600;">{{ bkTxt }}</div></sc-if>
+    <div class="mx-pagehead" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <h1 style="margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:800;color:#1B1E28;">{{ pageTitle }}</h1>
+        <div style="font-size:14.5px;color:#5D6372;max-width:720px;text-wrap:pretty;">{{ pageSub }}</div>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+      <div data-noprint="1" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF8E6;border:1px solid #F0D58C;border-radius:14px;padding:12px 16px;">
+        <div style="flex:1;min-width:220px;font-size:14px;color:#6B4A00;"><b>Changes not saved yet.</b> {{ draftSummary }}</div>
+        <button sc-camel-on-click="{{ openReview }}" style="height:42px;padding:0 16px;border-radius:10px;border:1px solid #D9B65A;background:#fff;color:#6B4A00;font-weight:700;font-size:14px;cursor:pointer;">See what changes</button>
+        <sc-if value="{{ canApply }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ applyDraft }}" style="height:42px;padding:0 18px;border-radius:10px;border:none;background:#179447;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Save</button></sc-if>
+        <button sc-camel-on-click="{{ discardDraft }}" style="height:42px;padding:0 14px;border-radius:10px;border:none;background:transparent;color:#8A5800;font-weight:600;font-size:14px;cursor:pointer;">Cancel changes</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.dashboard }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ homeEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:22px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:680px;"><div style="font-size:18px;font-weight:800;color:#1B1E28;">{{ homeEmptyTitle }}</div><div style="font-size:14.5px;color:#5D6372;line-height:1.5;">{{ homeEmptyTxt }}</div></div>
+      <sc-if value="{{ homeEmptyCan }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ homeEmptyGo }}" style="height:48px;padding:0 20px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;">{{ homeEmptyBtn }}</button></sc-if>
+    </div>
+  </sc-if>
+  <div class="mx-kgrid">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+      <button class="mx-tile {{ k.cls }}" sc-camel-on-click="{{ k.onClick }}" style="text-align:left;background:{{ k.bg }};border:1px solid {{ k.bd }};border-left:4px solid {{ k.bar }};border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0;">
+        <div style="font-size:13.5px;color:#5D6372;font-weight:700;letter-spacing:.01em;">{{ k.label }}</div>
+        <div style="font-size:{{ k.vSize }};font-weight:800;color:{{ k.color }};line-height:1.05;font-variant-numeric:tabular-nums;">{{ k.value }}</div>
+        <div style="font-size:12.5px;color:#6A7080;font-weight:600;">{{ k.sub }}</div>
+      </button>
+    </sc-for>
+  </div>
+  <section aria-label="Quarterly schedule" style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span style="font-size:17px;font-weight:800;">Quarterly schedule · capacity</span><span style="display:flex;gap:8px;"><sc-if value="{{ homeQCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ homeQPhase }}" style="height:38px;padding:0 14px;border-radius:9px;border:1px solid #BFD0EE;background:#EEF3FC;color:#1D4F91;font-weight:800;font-size:13.5px;cursor:pointer;">Recommend phasing</button></sc-if><button sc-camel-on-click="{{ homeQOpen }}" style="height:38px;padding:0 14px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Open Monthly Plan</button></span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;">
+      <sc-for list="{{ homeQ }}" as="q" hint-placeholder-count="3"><div style="border:1px solid #EEF0F3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#FBFBFC;"><span style="font-size:13px;font-weight:700;color:#5D6372;">{{ q.m }}</span><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span style="font-size:22px;font-weight:800;color:#1B1E28;font-variant-numeric:tabular-nums;">{{ q.nos }}</span><span style="font-size:13px;font-weight:700;color:{{ q.fg }};font-variant-numeric:tabular-nums;">{{ q.mv }} · {{ q.pct }}</span></span><div style="height:8px;background:#EEF0F4;border-radius:4px;overflow:hidden;"><div style="height:100%;width:{{ q.w }}%;background:{{ q.bar }};"></div></div></div></sc-for>
+    </div>
+  </section>
+  <sc-if value="{{ sumShow }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;">
+    <div style="font-size:17px;font-weight:800;">Needs attention</div>
+    <div class="mx-sum"><sc-for list="{{ sumLines }}" as="l" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#5D6372;text-transform:uppercase;letter-spacing:.04em;"><span style="width:8px;height:8px;border-radius:50%;background:{{ l.tone }};flex-shrink:0;"></span>{{ l.k }}</span><span style="font-size:15px;line-height:1.45;color:#1B1E28;">{{ l.txt }}</span></sc-for></div>
+  </div>
+  </sc-if>
+  <section aria-label="Production plan dashboard" style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span style="font-size:17px;font-weight:800;">Production plan · {{ dbMonthL }}</span><span style="font-size:13px;font-weight:700;color:{{ dbCapFg }};">{{ dbCap }}</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <sc-raw-select aria-label="Month" value="{{ dbFM.value }}" sc-camel-on-change="{{ dbFM.onChange }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;color:#1B1E28;"><sc-for list="{{ dbFM.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+      <input type="search" aria-label="Customer" placeholder="Customer or rating…" value="{{ dbQ }}" sc-camel-on-change="{{ dbOnQ }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 12px;font-size:14px;min-width:200px;">
+      <sc-raw-select aria-label="Shed" value="{{ dbFS.value }}" sc-camel-on-change="{{ dbFS.onChange }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;color:#1B1E28;"><sc-for list="{{ dbFS.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+      <sc-raw-select aria-label="Production priority" value="{{ dbFP.value }}" sc-camel-on-change="{{ dbFP.onChange }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;color:#1B1E28;"><sc-for list="{{ dbFP.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+      <sc-raw-select aria-label="Type" value="{{ dbFT.value }}" sc-camel-on-change="{{ dbFT.onChange }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;color:#1B1E28;"><sc-for list="{{ dbFT.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+      <sc-if value="{{ dbFiltered }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ dbClear }}" style="height:40px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#2E2477;">Clear filters</button></sc-if>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;">
+      <sc-for list="{{ dbKpis }}" as="k" hint-placeholder-count="6"><div style="border:1px solid #EEF0F3;border-radius:12px;padding:10px 12px;background:#FBFBFC;display:flex;flex-direction:column;gap:3px;"><span style="font-size:12px;font-weight:700;color:#5D6372;">{{ k.l }}</span><span style="font-size:21px;font-weight:800;color:#1B1E28;font-variant-numeric:tabular-nums;">{{ k.v }}</span><span style="font-size:11.5px;color:#8A90A0;font-weight:600;">{{ k.sub }}</span></div></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;">
+      <div style="border:1px solid #EEF0F3;border-radius:12px;overflow:hidden;">
+        <div style="padding:10px 12px;font-weight:800;font-size:14px;background:#F7F8FA;">By shed · {{ dbMonthL }}</div>
+        <div style="display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:6px;padding:8px 12px;font-size:11.5px;font-weight:700;color:#6A7080;text-transform:uppercase;letter-spacing:.03em;"><span>Shed</span><span>Orders</span><span>Qty</span><span>MVA</span></div>
+        <sc-for list="{{ dbShed }}" as="r" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:6px;padding:8px 12px;border-top:1px solid #EEF0F3;font-size:14px;font-variant-numeric:tabular-nums;"><span style="font-weight:700;">{{ r.a }}</span><span>{{ r.b }}</span><span>{{ r.c }}</span><span>{{ r.d }}</span></div></sc-for>
+      </div>
+
+      <div style="border:1px solid #EEF0F3;border-radius:12px;overflow:hidden;">
+        <div style="padding:10px 12px;font-weight:800;font-size:14px;background:#F7F8FA;">Machines & manpower needed · {{ dbMonthL }}</div>
+        <div style="display:grid;grid-template-columns:1.3fr .9fr 1.5fr .9fr;gap:6px;padding:8px 12px;font-size:11.5px;font-weight:700;color:#6A7080;text-transform:uppercase;letter-spacing:.03em;"><span>Process</span><span>Type</span><span>Requirement</span><span>People</span></div>
+        <sc-for list="{{ dbRes }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:1.3fr .9fr 1.5fr .9fr;gap:6px;padding:8px 12px;border-top:1px solid #EEF0F3;font-size:13.5px;font-variant-numeric:tabular-nums;"><span style="font-weight:700;">{{ r.a }}</span><span style="color:{{ r.fg }};font-weight:700;">{{ r.b }}</span><span>{{ r.c }}</span><span>{{ r.d }}</span></div></sc-for>
+        <sc-if value="{{ dbResNone }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;color:#8A90A0;font-size:13px;">Nothing planned for this month yet.</div></sc-if>
+      </div>
+    </div>
+    <button sc-camel-on-click="{{ dbMoreToggle }}" style="align-self:flex-start;height:36px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">{{ dbMoreLbl }}</button>
+    <sc-if value="{{ dbMore }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr;gap:14px;">
+      <div style="border:1px solid #EEF0F3;border-radius:12px;overflow:hidden;">
+        <div style="padding:10px 12px;font-weight:800;font-size:14px;background:#F7F8FA;">By rating · {{ dbMonthL }}</div>
+        <div style="display:grid;grid-template-columns:1.3fr .7fr .9fr .8fr .8fr;gap:6px;padding:8px 12px;font-size:11.5px;font-weight:700;color:#6A7080;text-transform:uppercase;letter-spacing:.03em;"><span>Rating</span><span>Orders</span><span>Order qty</span><span>Qty</span><span>MVA</span></div>
+        <sc-for list="{{ dbRating }}" as="r" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:1.3fr .7fr .9fr .8fr .8fr;gap:6px;padding:8px 12px;border-top:1px solid #EEF0F3;font-size:14px;font-variant-numeric:tabular-nums;"><span style="font-weight:700;">{{ r.a }}</span><span>{{ r.b }}</span><span>{{ r.c }}</span><span>{{ r.d }}</span><span>{{ r.e }}</span></div></sc-for>
+        <sc-if value="{{ dbRatingNone }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;color:#8A90A0;font-size:13px;">Nothing planned for this month.</div></sc-if>
+      </div>
+    <div style="border:1px solid #EEF0F3;border-radius:12px;overflow:auto;">
+      <div style="padding:10px 12px;font-weight:800;font-size:14px;background:#F7F8FA;">Sales vs production priority</div>
+      <div style="min-width:760px;">
+        <div style="display:grid;grid-template-columns:minmax(160px,1.6fr) 90px 70px 130px 130px 70px 110px 1fr;gap:6px;padding:8px 12px;font-size:11.5px;font-weight:700;color:#6A7080;text-transform:uppercase;letter-spacing:.03em;"><span>Customer</span><span>Rating</span><span>Order qty</span><span>Sales priority</span><span>Production priority</span><span>Qty</span><span>Shed</span><span></span></div>
+        <sc-for list="{{ dbPri }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:minmax(160px,1.6fr) 90px 70px 130px 130px 70px 110px 1fr;gap:6px;padding:8px 12px;border-top:1px solid #EEF0F3;font-size:13.5px;align-items:center;font-variant-numeric:tabular-nums;"><span style="font-weight:700;">{{ r.cust }}</span><span>{{ r.rating }}</span><span>{{ r.qty }}</span><span><span style="padding:2px 7px;border-radius:6px;background:{{ r.sBg }};color:{{ r.sFg }};font-weight:800;font-size:12px;">{{ r.s }}</span></span><span><span style="padding:2px 7px;border-radius:6px;background:{{ r.pBg }};color:{{ r.pFg }};font-weight:800;font-size:12px;">{{ r.p }}</span></span><span>{{ r.m }}</span><span>{{ r.shed }}</span><span style="font-size:12px;color:#8A90A0;">{{ r.diff }}</span></div></sc-for>
+        <sc-if value="{{ dbPriNone }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;color:#8A90A0;font-size:13px;">No planned orders match.</div></sc-if>
+        <div style="padding:6px 12px 10px;color:#6A7080;font-size:12.5px;">{{ dbPriMore }}</div>
+      </div>
+    </div>
+    </div>
+    </sc-if>
+  </section>
+  <sc-if value="{{ hasFloor }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;">
+      <div style="padding:16px 18px 8px;font-size:17px;font-weight:800;">Latest from the shop floor</div>
+      <sc-for list="{{ floor }}" as="h" hint-placeholder-count="4"><div style="padding:10px 18px;border-top:1px solid #EEF0F3;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;"><span style="flex:1;min-width:240px;font-size:14.5px;font-weight:600;color:{{ h.fg }};">{{ h.what }}</span><span style="font-size:12.5px;color:#8A90A0;">{{ h.who }} · {{ h.when }}</span></div></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasLate }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;">
+      <div style="padding:16px 18px 8px;font-size:17px;font-weight:800;">Needs attention</div>
+      <sc-for list="{{ lateRows }}" as="r" hint-placeholder-count="3">
+        <button sc-camel-on-click="{{ r.onClick }}" style="width:100%;border:none;border-top:1px solid #EEF0F3;background:#fff;text-align:left;padding:12px 18px;display:flex;gap:12px;align-items:center;cursor:pointer;">
+          <span style="flex:1;font-size:15px;font-weight:700;">{{ r.name }}</span><span style="font-size:13.5px;color:#B3261E;font-weight:600;">{{ r.why }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{ pg.sales }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <sc-for list="{{ salesTabs }}" as="t" hint-placeholder-count="5"><button sc-camel-on-click="{{ t.onClick }}" style="height:42px;padding:0 16px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for>
+    <div style="flex-basis:100%;height:0;"></div>
+    <input value="{{ qSales }}" sc-camel-on-change="{{ on_qSales }}" placeholder="Search customer, rating, kV…" style="height:42px;width:min(260px,100%);border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:14.5px;background:#fff;">
+    <div style="flex:1;"></div>
+    <span style="font-size:13.5px;color:#5D6372;">{{ salesTotals }}</span>
+    <sc-if value="{{ salesCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ addOrder }}" style="height:46px;padding:0 20px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">+ Add order</button></sc-if>
+  </div>
+  <sc-if value="{{ salesRO }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#5D6372;">View only. The sales team edits this list.</div></sc-if>
+  <div class="mx-scroll" style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+    <div style="min-width:1180px;">
+      <div class="mx-sticky" style="display:grid;grid-template-columns:76px 64px minmax(190px,1.6fr) 90px 120px 70px 118px 140px 64px 150px 48px;gap:8px;padding:9px 14px;background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:11.5px;font-weight:800;color:#6A7080;align-items:center;">
+        <button sc-camel-on-click="{{ salesSortS }}" title="Sort by sales priority" style="border:none;background:none;padding:0;text-align:left;font-size:11.5px;font-weight:800;color:{{ salesSortSFg }};cursor:pointer;">SALES PRI. ↕</button><button sc-camel-on-click="{{ salesSortP }}" title="Sort by production priority" style="border:none;background:none;padding:0;text-align:left;font-size:11.5px;font-weight:800;color:{{ salesSortPFg }};cursor:pointer;">PROD. PRI. ↕</button><div>CUSTOMER</div><div>RATING</div><div>VOLTAGE CLASS</div><div>WINDING</div><div>ORDER QTY · BALANCE</div><div>SHED (PRODUCTION)</div><div>MONTH</div><div>STATUS</div><div></div>
+      </div>
+      <sc-for list="{{ salesRows }}" as="o" hint-placeholder-count="12">
+        <div class="mx-row" draggable="{{ o.drag }}" sc-camel-on-drag-start="{{ o.onDragStart }}" sc-camel-on-drag-over="{{ o.onDragOver }}" sc-camel-on-drop="{{ o.onDrop }}" sc-camel-on-drag-end="{{ o.onDragEnd }}" style="display:grid;grid-template-columns:76px 64px minmax(190px,1.6fr) 90px 120px 70px 118px 140px 64px 150px 48px;gap:8px;padding:7px 14px;border-top:{{ o.line }};align-items:center;font-size:13.5px;background:{{ o.bg }};min-height:40px;">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span title="{{ o.priTip }}" style="min-width:34px;height:30px;border-radius:7px;background:{{ o.priBg }};color:{{ o.priFg }};border:1px solid {{ o.priBd }};font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">{{ o.sp }}</span>
+            <sc-if value="{{ o.can }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;"><button sc-camel-on-click="{{ o.onUp }}" title="Higher sales priority" aria-label="Higher sales priority" style="border:none;background:none;cursor:pointer;color:#5D6372;font-size:10px;padding:0 3px;">▲</button><button sc-camel-on-click="{{ o.onDown }}" title="Lower sales priority" aria-label="Lower sales priority" style="border:none;background:none;cursor:pointer;color:#5D6372;font-size:10px;padding:0 3px;">▼</button></div></sc-if>
+          </div>
+          <div><sc-if value="{{ o.ppCan }}" hint-placeholder-val="{{ false }}"><input type="number" min="1" aria-label="Production priority" title="Production priority" value="{{ o.ppC.value }}" sc-camel-on-change="{{ o.ppC.onChange }}" sc-camel-on-blur="{{ o.ppC.onBlur }}" sc-camel-on-key-down="{{ o.ppC.onKeyDown }}" style="width:54px;height:30px;border:1px solid #B9B4E6;border-radius:7px;padding:0 6px;font-size:13px;font-weight:800;color:#2E2477;text-align:right;"></sc-if><sc-if value="{{ o.ppRO }}" hint-placeholder-val="{{ true }}"><span style="font-weight:800;color:#2E2477;">{{ o.pp }}</span></sc-if></div>
+          <div style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ o.cust }}</span><span style="font-size:12px;color:#8A90A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ o.sub }}</span><sc-if value="{{ o.missTxt }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#8A5800;font-weight:600;white-space:nowrap;cursor:help;" title="{{ o.missFull }}">{{ o.missTxt }}</span></sc-if></div>
+          <div style="font-weight:700;">{{ o.rating }}</div>
+          <div style="color:#3A3F4E;font-size:13px;">{{ o.kvTxt }}</div>
+          <div style="color:#3A3F4E;">{{ o.matTxt }}</div>
+          <div style="display:flex;flex-direction:column;gap:2px;"><input type="number" min="1" inputmode="numeric" aria-label="Quantity" value="{{ o.qtyVal }}" sc-camel-on-change="{{ o.onQty }}" sc-camel-on-blur="{{ o.onQtyBlur }}" disabled="{{ o.ro }}" style="width:72px;height:30px;border:1px solid #D9DDE4;border-radius:7px;padding:0 8px;font-size:14px;font-weight:800;color:#2E2477;background:#fff;text-align:right;"><span style="font-size:11px;color:{{ o.balFg }};font-weight:700;">{{ o.balTxt }}</span></div>
+          <div><sc-if value="{{ o.shedSel }}" hint-placeholder-val="{{ false }}"><sc-raw-select aria-label="Shed" value="{{ o.shedSel.value }}" sc-camel-on-change="{{ o.shedSel.onChange }}" style="height:30px;border:1px solid #D5D8E0;border-radius:7px;padding:0 6px;font-size:13px;background:#fff;width:100%;"><sc-for list="{{ o.shedSel.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select></sc-if><sc-if value="{{ o.shedRO }}" hint-placeholder-val="{{ true }}"><span style="color:#3A3F4E;font-size:13px;">{{ o.shedName }}</span></sc-if></div>
+          <div>{{ o.monthTxt }}</div>
+          <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start;"><span style="display:flex;gap:6px;align-items:center;"><span style="font-size:12px;font-weight:{{ o.stW }};color:{{ o.stFg }};background:{{ o.stBg }};padding:{{ o.stPad }};border-radius:999px;">{{ o.stTxt }}</span><sc-if value="{{ o.canApprove }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ o.onApprove }}" style="height:26px;padding:0 9px;border-radius:7px;border:1px solid #179447;background:#fff;color:#12693A;font-weight:800;font-size:12px;cursor:pointer;">Approve</button></sc-if></span><span style="font-size:11px;font-weight:700;color:{{ o.tagFg }};">{{ o.tag }}</span></div>
+          <div style="position:relative;display:flex;justify-content:flex-end;">
+            <button sc-camel-on-click="{{ o.onMenu }}" aria-label="More actions" title="More actions" style="height:32px;width:36px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:800;font-size:16px;cursor:pointer;line-height:1;">⋯</button>
+            <sc-if value="{{ o.menuOpen }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:0;top:36px;z-index:20;background:#fff;border:1px solid #E3E6EC;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;min-width:200px;padding:4px;">
+              <button sc-camel-on-click="{{ o.onDocs }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#1B1E28;">{{ o.docsLabel }}</button>
+              <sc-if value="{{ o.can }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ o.onEdit }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#1B1E28;">Edit order</button><button sc-camel-on-click="{{ o.onSplit }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#1B1E28;">Split qty</button></sc-if>
+              <sc-if value="{{ o.canHold }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ o.onReqHold }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#8A5300;">Request hold</button></sc-if>
+              <sc-if value="{{ o.canReq }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ o.onReqCancel }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#B3261E;">Request cancellation</button></sc-if>
+              <sc-if value="{{ o.canDel }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ o.onDelete }}" style="text-align:left;height:36px;padding:0 12px;border:none;background:none;font-size:13.5px;cursor:pointer;color:#B3261E;">Delete order</button></sc-if>
+            </div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ salesNone }}" hint-placeholder-val="{{ false }}"><div style="padding:36px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:640px;"><div style="font-size:17px;font-weight:800;color:#1B1E28;">No orders yet</div><div style="font-size:14.5px;color:#5D6372;line-height:1.5;">Customer, rating and total order qty are enough to start. Production plans it.</div><sc-if value="{{ salesCan }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ addOrder }}" style="margin-top:4px;height:46px;padding:0 18px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">+ Add the first order</button></sc-if></div></sc-if>
+      <sc-if value="{{ salesNoMatch }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><span style="font-size:14.5px;color:#5D6372;">No orders match this month or search.</span><button sc-camel-on-click="{{ salesClear }}" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-size:13.5px;font-weight:700;cursor:pointer;">Show all orders</button></div></sc-if>
+    </div>
+  </div>
+  <div style="font-size:13px;color:#8A90A0;">Split qty, e.g. 5 nos → 2 at priority 1 and 3 later.</div>
+</sc-if>
+
+<sc-if value="{{ pg.inputs }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <sc-for list="{{ piTabs }}" as="t" hint-placeholder-count="3">
+      <button sc-camel-on-click="{{ t.onClick }}" style="height:44px;padding:0 18px;border-radius:12px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14.5px;font-weight:700;cursor:pointer;">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ piRO }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#5D6372;">View only. The production manager edits these inputs.</div></sc-if>
+
+  <sc-if value="{{ piJobs }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="flex:1 1 320px;max-width:430px;min-width:0;background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #EEF0F3;">
+          <div style="display:flex;gap:8px;">
+            <input value="{{ piQ }}" sc-camel-on-change="{{ onPiQ }}" placeholder="Search customer, rating, kV…" style="flex:1;min-width:0;height:46px;border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:15px;background:#F7F8FA;">
+            <sc-if value="{{ piCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ addJob }}" style="height:46px;padding:0 16px;border-radius:12px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;white-space:nowrap;">+ Add order</button></sc-if>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <sc-for list="{{ piMonths }}" as="t" hint-placeholder-count="5"><button sc-camel-on-click="{{ t.onClick }}" style="height:34px;padding:0 12px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:13px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for>
+          </div>
+          <sc-if value="{{ hasNew }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;background:#FFF8E6;border-radius:10px;padding:10px 12px;">
+              <span style="flex:1;font-size:13.5px;color:#6B4A00;font-weight:600;">Ready to plan: {{ newCount }}</span>
+              <sc-if value="{{ piCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ addAllNew }}" style="height:34px;padding:0 12px;border-radius:9px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Add to plan</button></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasWait }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:4px 2px;"><span style="flex:1;font-size:12.5px;color:#5D6372;">{{ waitTxt }}</span><sc-if value="{{ piCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ waitPlan }}" style="height:30px;padding:0 10px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:12.5px;cursor:pointer;">Plan provisionally</button></sc-if></div></sc-if>
+        </div>
+        <div style="max-height:72vh;overflow:auto;">
+          <sc-for list="{{ jobList }}" as="j" hint-placeholder-count="10">
+            <button sc-camel-on-click="{{ j.onClick }}" style="width:100%;text-align:left;border:none;border-bottom:1px solid #EEF0F3;background:{{ j.bg }};padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;">
+              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;" title="Production priority (sales priority below)"><span style="width:38px;height:38px;flex-shrink:0;border-radius:10px;background:{{ j.badgeBg }};color:{{ j.badgeFg }};border:1.5px solid {{ j.badgeBd }};box-sizing:border-box;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;">P{{ j.seq }}</span><span style="font-size:10.5px;font-weight:800;color:#6A7080;white-space:nowrap;">{{ j.spri }}</span><span title="Production priority" style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:{{ j.pplBg }};color:{{ j.pplFg }};">{{ j.pplTxt }}</span></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                <span style="font-size:15px;font-weight:700;color:#1B1E28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ j.cust }}</span>
+                <span style="font-size:13px;color:#5D6372;">{{ j.sub }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0;">
+                <span style="font-size:13px;font-weight:700;color:{{ j.readyFg }};">{{ j.ready }}</span>
+                <span style="padding:2px 8px;border-radius:999px;background:{{ j.stBg }};color:{{ j.stFg }};font-size:11px;font-weight:700;">{{ j.status }}</span>
+              </div>
+            </button>
+          </sc-for>
+          <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 16px;color:#8A90A0;font-size:14px;">No orders match. Clear the search or pick another month.</div></sc-if>
+        </div>
+      </div>
+
+      <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px;">
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+          <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;background:#2E2477;color:#fff;border-radius:14px;padding:8px 14px;">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.8;">PRIORITY</span>
+                <input type="number" aria-label="Priority" value="{{ sel.seqVal }}" sc-camel-on-change="{{ sel.onSeq }}" sc-camel-on-blur="{{ sel.onSeqBlur }}" disabled="{{ sel.ro }}" style="width:56px;height:34px;border:none;border-radius:8px;text-align:center;font-size:20px;font-weight:800;color:#2E2477;background:#fff;">
+              </div>
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px;">
+                <div style="font-size:24px;font-weight:800;color:#1B1E28;line-height:1.15;">{{ sel.cust }}</div>
+                <div style="font-size:18px;font-weight:700;color:#2E2477;">{{ sel.rating }} · {{ sel.type }}</div>
+                <div style="font-size:13.5px;color:#5D6372;">{{ sel.sub }}</div>
+                <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}"><div></div></sc-if>
+              </div>
+              <sc-if value="{{ sel.can }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button sc-camel-on-click="{{ sel.onSplit }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">Split (shed / priority)</button>
+                  <button sc-camel-on-click="{{ sel.onPause }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #E8C979;background:#FFF8E6;color:#8A5800;font-weight:700;font-size:13.5px;cursor:pointer;">{{ sel.pauseLabel }}</button>
+                  <button sc-camel-on-click="{{ sel.onDelete }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-weight:700;font-size:13.5px;cursor:pointer;">Delete</button>
+                </div>
+              </sc-if>
+              <button sc-camel-on-click="{{ sel.onDocs }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:700;font-size:13.5px;cursor:pointer;">{{ sel.docsLabel }}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;">
+              <sc-for list="{{ sel.facts }}" as="x" hint-placeholder-count="4">
+                <div style="background:{{ x.bg }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;">
+                  <span style="font-size:12px;font-weight:700;color:#5D6372;">{{ x.label }}</span>
+                  <span style="font-size:22px;font-weight:800;color:{{ x.fg }};">{{ x.value }}</span>
+                  <span style="font-size:12px;color:#5D6372;">{{ x.sub }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start;">
+            <sc-for list="{{ sel.sections }}" as="sec" hint-placeholder-count="2">
+              <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;grid-column:{{ sec.gc }};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><button sc-camel-on-click="{{ sec.onToggle }}" style="display:flex;align-items:baseline;gap:8px;border:none;background:none;padding:0;cursor:{{ sec.cur }};text-align:left;flex-wrap:wrap;"><span style="color:#2E2477;font-size:14px;">{{ sec.arrow }}</span><span style="font-size:17px;font-weight:800;color:#1B1E28;">{{ sec.title }}</span><span style="font-size:12.5px;color:#6A7080;font-weight:600;">{{ sec.hint }}</span></button><sc-if value="{{ sec.addLabel }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ sec.onAdd }}" style="height:34px;padding:0 12px;border-radius:9px;border:1px dashed #2E2477;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">{{ sec.addLabel }}</button></sc-if></div>
+                <div style="display:grid;grid-template-columns:{{ sec.fcols }};gap:12px 14px;">
+                <sc-for list="{{ sec.fields }}" as="f" hint-placeholder-count="4">
+                  <div style="display:flex;flex-direction:column;gap:6px;grid-column:{{ f.gc }};">
+                    <span style="font-size:13px;font-weight:700;color:#5D6372;">{{ f.label }}</span>
+                    <sc-if value="{{ f.isInput }}" hint-placeholder-val="{{ true }}"><input type="{{ f.type }}" aria-label="{{ f.label }}" value="{{ f.value }}" sc-camel-on-change="{{ f.onChange }}" sc-camel-on-blur="{{ f.onBlur }}" disabled="{{ f.ro }}" placeholder="{{ f.ph }}" style="height:44px;border:1px solid #D5D8E0;border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:#1B1E28;"></sc-if>
+                    <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><sc-raw-select aria-label="{{ f.label }}" value="{{ f.value }}" sc-camel-on-change="{{ f.onChange }}" disabled="{{ f.ro }}" style="height:44px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:#1B1E28;"><sc-for list="{{ f.options }}" as="op" hint-placeholder-count="6"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select></sc-if>
+                    <sc-if value="{{ f.isChoice }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ f.choices }}" as="c" hint-placeholder-count="2"><button sc-camel-on-click="{{ c.onClick }}" style="height:40px;padding:0 14px;border-radius:999px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13.5px;font-weight:600;cursor:pointer;">{{ c.label }}</button></sc-for></div></sc-if>
+                  </div>
+                </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;">
+            <div style="padding:16px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #EEF0F3;">
+              <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;">
+                <button sc-camel-on-click="{{ sel.stToggle }}" style="display:flex;align-items:baseline;gap:8px;border:none;background:none;padding:0;cursor:pointer;text-align:left;flex-wrap:wrap;"><span style="font-size:18px;font-weight:800;color:#1B1E28;">{{ sel.stArrow }} Production stages</span><span style="font-size:13px;color:#5D6372;">{{ sel.stSum }}</span></button>
+              </div>
+              <sc-if value="{{ sel.stCanOpen }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ sel.onCopy }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:600;font-size:13.5px;cursor:pointer;">Copy to all {{ sel.rating }} orders</button>
+                <button sc-camel-on-click="{{ sel.onAddStage }}" style="height:40px;padding:0 16px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">+ Add stage</button>
+              </sc-if>
+            </div>
+            <sc-if value="{{ sel.stOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x:auto;">
+              <div style="min-width:760px;">
+                <div style="display:grid;grid-template-columns:minmax(170px,1.3fr) 170px 150px minmax(150px,1fr) 96px;gap:12px;padding:10px 20px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;">
+                  <div>STAGE</div><div>DAYS (ONE TRANSFORMER OR LOT)</div><div>MACHINES OR MANPOWER (PAIRS) PER TRANSFORMER</div><div>WORK FOR THIS ORDER</div><div></div>
+                </div>
+                <sc-for list="{{ sel.stages }}" as="s" hint-placeholder-count="7">
+                  <div style="display:grid;grid-template-columns:minmax(170px,1.3fr) 170px 150px minmax(150px,1fr) 96px;gap:12px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F3;background:{{ s.bg }};">
+                    <div style="display:flex;gap:10px;align-items:center;min-width:0;">
+                      <span style="width:12px;height:12px;border-radius:50%;background:{{ s.color }};flex-shrink:0;"></span>
+                      <div style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-size:15.5px;font-weight:700;">{{ s.name }}</span><span style="font-size:12px;color:#8A90A0;">{{ s.after }}</span><span style="font-size:11.5px;font-weight:700;color:#8A5A00;">{{ s.stdHint }}</span></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      <button sc-camel-on-click="{{ s.dMinus }}" disabled="{{ s.ro }}" style="width:38px;height:42px;border-radius:10px 0 0 10px;border:1px solid #D5D8E0;background:#F7F8FA;font-size:18px;font-weight:700;cursor:pointer;color:#2E2477;">−</button>
+                      <input type="number" min="0" step="0.5" aria-label="Days per transformer" value="{{ s.daysVal }}" sc-camel-on-change="{{ s.onDays }}" sc-camel-on-blur="{{ s.onDaysBlur }}" disabled="{{ s.ro }}" style="width:62px;height:42px;border:1px solid #D5D8E0;border-left:none;border-right:none;text-align:center;font-size:18px;font-weight:800;color:#2E2477;background:#fff;">
+                      <button sc-camel-on-click="{{ s.dPlus }}" disabled="{{ s.ro }}" style="width:38px;height:42px;border-radius:0 10px 10px 0;border:1px solid #D5D8E0;background:#F7F8FA;font-size:18px;font-weight:700;cursor:pointer;color:#2E2477;">+</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start;"><div style="display:flex;align-items:center;gap:4px;">
+                      <button sc-camel-on-click="{{ s.nMinus }}" disabled="{{ s.ro }}" style="width:34px;height:42px;border-radius:10px 0 0 10px;border:1px solid #D5D8E0;background:#F7F8FA;font-size:17px;font-weight:700;cursor:pointer;color:#2E2477;">−</button>
+                      <span style="width:46px;height:42px;border-top:1px solid #D5D8E0;border-bottom:1px solid #D5D8E0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;background:#fff;">{{ s.need }}</span>
+                      <button sc-camel-on-click="{{ s.nPlus }}" disabled="{{ s.ro }}" style="width:34px;height:42px;border-radius:0 10px 10px 0;border:1px solid #D5D8E0;background:#F7F8FA;font-size:17px;font-weight:700;cursor:pointer;color:#2E2477;">+</button>
+                    </div><span style="font-size:11.5px;font-weight:700;color:#5D6372;white-space:nowrap;">{{ s.needLbl }}</span></div>
+                    <div title="{{ s.workTip }}" style="font-size:12.5px;color:#3A3F4E;font-weight:600;line-height:1.45;">{{ s.work }}</div>
+                    <div style="display:flex;gap:6px;justify-content:flex-end;">
+                      <sc-if value="{{ s.can }}" hint-placeholder-val="{{ false }}">
+                        <button sc-camel-on-click="{{ s.onEdit }}" title="Rename or change the order of work" style="height:34px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:#2E2477;font-weight:700;font-size:12.5px;cursor:pointer;">Edit</button>
+                        <button sc-camel-on-click="{{ s.onRemove }}" title="Not needed for this order" aria-label="Not needed for this order" style="width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:transparent;color:#A0A5B3;font-weight:800;cursor:pointer;">✕</button>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="padding:12px 20px;border-top:1px solid #EEF0F3;background:#FBFBFC;font-size:13px;color:#5D6372;">{{ sel.flowTxt }}</div>
+            </sc-if>
+          </div>
+
+          <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;">
+            <button sc-camel-on-click="{{ sel.datesToggle }}" style="width:100%;text-align:left;padding:16px 20px;font-size:17px;font-weight:800;border:none;background:none;cursor:pointer;color:#1B1E28;display:flex;gap:8px;align-items:baseline;"><span style="color:#2E2477;">{{ sel.datesArrow }}</span>Planned dates for each transformer<span style="font-size:12.5px;color:#8A90A0;font-weight:600;">{{ sel.datesHint }}</span></button>
+            <sc-if value="{{ sel.datesOpen }}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto;"><div style="min-width:{{ sel.schedMinW }}px;">
+              <div style="display:grid;grid-template-columns:{{ sel.schedGrid }};gap:6px;padding:9px 20px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;">
+                <div>NO. / LOT</div><sc-for list="{{ sel.schedCols }}" as="c" hint-placeholder-count="7"><div>{{ c.name }}</div></sc-for><div>READY</div>
+              </div>
+              <sc-for list="{{ sel.schedRows }}" as="r" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:{{ sel.schedGrid }};gap:6px;padding:8px 20px;border-top:1px solid #EEF0F3;font-size:13px;align-items:center;">
+                  <div style="font-weight:700;">{{ r.job }}</div>
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7"><div style="padding:6px 4px;border-radius:7px;background:{{ c.bg }};color:{{ c.fg }};text-align:center;font-weight:600;white-space:nowrap;">{{ c.txt }}</div></sc-for>
+                  <div style="font-weight:800;color:{{ r.fg }};">{{ r.ready }}</div>
+                </div>
+              </sc-for>
+            </div></div></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}"><div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:40px;text-align:center;color:#5D6372;font-size:15px;">Pick an order on the left, or add a new one.</div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ piSales }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;">
+      <div style="padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #EEF0F3;">
+        <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;"><span style="font-size:18px;font-weight:800;">Changes from the sales team</span><span style="font-size:13.5px;color:#5D6372;">Sales changes wait here for your review.</span></div>
+        <sc-if value="{{ piCan }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ sdCount }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ sdAll }}" style="height:42px;padding:0 16px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Accept all ({{ sdCount }})</button></sc-if></sc-if>
+      </div>
+      <sc-if value="{{ sdNone }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 20px;color:#12693A;font-weight:700;font-size:14.5px;">Production plan matches the sales plan.</div></sc-if>
+      <sc-for list="{{ sdRows }}" as="r" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;border-top:1px solid #EEF0F3;flex-wrap:wrap;">
+          <span style="width:36px;height:36px;border-radius:9px;background:#F0EFF9;color:#2E2477;font-weight:800;display:flex;align-items:center;justify-content:center;">{{ r.pri }}</span>
+          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;"><span style="font-size:15px;font-weight:700;">{{ r.name }}</span><span style="font-size:13.5px;color:{{ r.tone }};font-weight:600;">{{ r.txt }}</span></div>
+          <sc-if value="{{ r.hasBtn2 }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onFix2 }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:#5D6372;font-weight:700;font-size:13.5px;cursor:pointer;">{{ r.btn2 }}</button></sc-if><sc-if value="{{ r.can }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onFix }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">{{ r.btn }}</button></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow-x:auto;">
+      <div style="padding:16px 20px 8px;font-size:17px;font-weight:800;">Full sales plan (as entered by Sales)</div>
+      <div style="min-width:820px;">
+        <div style="display:grid;grid-template-columns:60px minmax(200px,1.5fr) 140px 70px 80px 120px minmax(150px,1fr);gap:10px;padding:9px 20px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;"><div>PRI.</div><div>ORDER</div><div>VOLTAGE CLASS</div><div>QTY</div><div>MONTH</div><div>SHED</div><div>IN PRODUCTION PLAN</div></div>
+        <sc-for list="{{ sdList }}" as="r" hint-placeholder-count="8">
+          <div style="display:grid;grid-template-columns:60px minmax(200px,1.5fr) 140px 70px 80px 120px minmax(150px,1fr);gap:10px;padding:9px 20px;border-top:1px solid #EEF0F3;font-size:14px;align-items:center;">
+            <div style="font-weight:800;color:#2E2477;">{{ r.pri }}</div><div style="font-weight:700;">{{ r.name }}</div><div style="color:#5D6372;font-size:13px;">{{ r.kv }}</div><div style="font-weight:700;">{{ r.qty }}</div><div>{{ r.month }}</div><div style="font-size:13px;color:#3A3F4E;">{{ r.shed }}</div><div style="font-size:13px;font-weight:600;color:{{ r.fg }};">{{ r.plan }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ piStd }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+      <div style="font-size:13.5px;color:#5D6372;line-height:1.5;max-width:760px;">Standard working days each department needs for one transformer (or one lot). New orders use these automatically. LV, HV and Core run side by side; CCA starts when all three are done. Tank Fabrication runs alongside and must finish before Tank Up; Dispatch follows Testing. Use 0.5 for half a day and 0 if a stage is not needed. Values in bold differ from the built-in ones. To change one order only, use the Orders tab.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <sc-if value="{{ sdAllDiff }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ sdApplyAll }}" style="height:42px;padding:0 16px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;">{{ sdAllTxt }}</button></sc-if>
+        <sc-if value="{{ sdCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ sdReset }}" style="height:42px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#5D6372;font-size:13.5px;font-weight:700;cursor:pointer;">Reset to built-in</button></sc-if>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:1240px;">
+        <div style="display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(9,minmax(78px,1fr)) 150px;gap:10px;padding:12px 16px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;align-items:end;">
+          <div>RATING · DAYS PER TRANSFORMER</div>
+          <sc-for list="{{ sdHeads }}" as="h" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:6px;color:#1B1E28;font-size:13px;"><span style="width:9px;height:9px;border-radius:3px;background:{{ h.color }};flex-shrink:0;"></span>{{ h.name }}</div></sc-for>
+          <div></div>
+        </div>
+        <sc-for list="{{ sdRows }}" as="r" hint-placeholder-count="6">
+          <div style="display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(9,minmax(78px,1fr)) 150px;gap:10px;padding:10px 16px;border-top:1px solid #EEF0F3;align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:2px;"><span style="font-weight:800;font-size:14.5px;color:#1B1E28;">{{ r.label }}</span><span style="font-size:12px;color:#6A7080;font-weight:600;">{{ r.sub }}</span></div>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7"><input type="number" min="0" step="0.5" inputmode="decimal" aria-label="Days" title="{{ c.tip }}" value="{{ c.val }}" sc-camel-on-change="{{ c.onChange }}" sc-camel-on-blur="{{ c.onBlur }}" disabled="{{ c.ro }}" style="height:44px;width:100%;box-sizing:border-box;border:1.5px solid {{ c.bd }};border-radius:8px;padding:0 10px;font-size:16px;font-weight:{{ c.fw }};color:#1B1E28;background:#fff;text-align:center;"></sc-for>
+            <div><sc-if value="{{ r.hasDiff }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onApply }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #2E2477;background:#fff;color:#2E2477;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">{{ r.applyTxt }}</button></sc-if></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ piMachines }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button sc-camel-on-click="{{ capPrev }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">‹</button>
+      <div style="font-size:17px;font-weight:800;min-width:150px;text-align:center;">{{ capLabel }}</div>
+      <button sc-camel-on-click="{{ capNext }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">›</button>
+      <span style="font-size:13.5px;color:#5D6372;margin-left:8px;">Target</span>
+      <sc-for list="{{ tgtTabs }}" as="t" hint-placeholder-count="3"><button sc-camel-on-click="{{ t.onClick }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:13.5px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for>
+      <span style="font-size:13.5px;color:#5D6372;">Green = room for more · Amber = at or near target · Red = overloaded</span>
+    </div>
+    <div style="font-size:13.5px;color:#5D6372;">Installed = machines in the shed (original), or pairs of workers for manpower departments (1 pair = 2 people). Working = machines or pairs you can use now; the plan uses this. Lower it when a machine is down and press Save to see the effect. {{ capBLTxt }}</div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:1120px;">
+        <div style="display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(300px,1.4fr));gap:12px;padding:12px 16px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;">
+          <div>DEPARTMENT</div>
+          <sc-for list="{{ capHeads }}" as="h" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;"><span style="color:#1B1E28;font-size:13.5px;">{{ h.name }}</span><span style="font-weight:600;">{{ h.sub }}</span></div></sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(300px,1.4fr));gap:12px;padding:6px 16px 8px;background:#F7F8FA;font-size:11px;color:#6A7080;font-weight:700;">
+          <div>Machines, or manpower in pairs</div><sc-for list="{{ capHeads }}" as="h" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:58px 58px 58px 1fr;gap:6px;"><span>Installed / pairs</span><span>Working now</span><span>People</span><span>Used</span></div></sc-for>
+        </div>
+        <sc-for list="{{ capRows }}" as="r" hint-placeholder-count="7">
+          <div style="display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(300px,1.4fr));gap:12px;padding:9px 16px;border-top:1px solid #EEF0F3;align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:6px;"><div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;"><span style="width:10px;height:10px;border-radius:3px;background:{{ r.color }};"></span>{{ r.name }}</div><div style="display:flex;gap:4px;flex-wrap:wrap;"><sc-for list="{{ r.kindTabs }}" as="t" hint-placeholder-count="2"><button sc-camel-on-click="{{ t.onClick }}" style="height:28px;padding:0 9px;border-radius:7px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:11.5px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for></div></div>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:58px 58px 58px 1fr;gap:6px;align-items:center;">
+                <input type="number" min="0" inputmode="numeric" aria-label="Installed machines" value="{{ c.base }}" sc-camel-on-change="{{ c.onB }}" sc-camel-on-blur="{{ c.onBBlur }}" disabled="{{ c.ro }}" style="height:40px;border:1px solid #D9DDE4;border-radius:8px;padding:0 6px;font-size:15px;font-weight:600;color:#3A3F4E;background:#F7F8FA;width:100%;">
+                <input type="number" min="0" inputmode="numeric" aria-label="Working machines" value="{{ c.m }}" sc-camel-on-change="{{ c.onM }}" sc-camel-on-blur="{{ c.onMBlur }}" disabled="{{ c.ro }}" style="height:40px;border:1px solid {{ c.mBd }};border-radius:8px;padding:0 6px;font-size:15px;font-weight:800;color:#2E2477;background:#fff;width:100%;">
+                <input type="number" min="0" inputmode="numeric" aria-label="People" value="{{ c.ops }}" sc-camel-on-change="{{ c.onOps }}" sc-camel-on-blur="{{ c.onOpsBlur }}" disabled="{{ c.roOps }}" style="height:40px;border:1px solid #D9DDE4;border-radius:8px;padding:0 6px;font-size:14px;background:#fff;width:100%;">
+                <div title="{{ c.tip }}" style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-weight:800;color:{{ c.bar }};font-size:15px;">{{ c.pct }}%</span><span style="font-size:11px;color:{{ c.subFg }};font-weight:600;line-height:1.25;">{{ c.sub }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div style="display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(300px,1.4fr));gap:12px;padding:12px 16px;border-top:1px solid #E3E6EC;background:#FBFBFC;align-items:center;">
+          <div style="font-weight:800;font-size:14px;">MVA per month per shift</div>
+          <sc-for list="{{ capHeads }}" as="h" hint-placeholder-count="3"><div style="display:flex;gap:8px;align-items:center;"><input type="number" min="0" aria-label="MVA capacity" value="{{ h.mva }}" sc-camel-on-change="{{ h.onMva }}" sc-camel-on-blur="{{ h.onMvaBlur }}" disabled="{{ h.ro }}" style="height:40px;width:90px;border:1px solid #D9DDE4;border-radius:8px;padding:0 8px;font-size:14px;font-weight:700;background:#fff;"><span style="font-size:12.5px;color:{{ h.mvaFg }};font-weight:600;">{{ h.mvaTxt }}</span></div></sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ piSetup }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start;">
+      <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:16px;font-weight:800;">Working days &amp; shifts</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><sc-for list="{{ weekTabs }}" as="t" hint-placeholder-count="3"><button sc-camel-on-click="{{ t.onClick }}" style="height:42px;padding:0 14px;border-radius:10px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><sc-for list="{{ shiftTabs }}" as="t" hint-placeholder-count="3"><button sc-camel-on-click="{{ t.onClick }}" style="height:42px;padding:0 14px;border-radius:10px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for></div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#5D6372;">Target utilisation %<input type="number" min="40" max="100" step="5" value="{{ target }}" sc-camel-on-change="{{ onTarget }}" sc-camel-on-blur="{{ onTargetBlur }}" disabled="{{ setupRO }}" style="width:90px;height:42px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:15px;background:#fff;"></label>
+        <div style="font-size:16px;font-weight:800;margin-top:8px;">Capacity for utilisation</div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#5D6372;flex-wrap:wrap;">Total capacity (MVA per month per shift)<input type="number" min="1" step="5" value="{{ capMvaV }}" sc-camel-on-change="{{ capMvaChange }}" sc-camel-on-blur="{{ capMvaBlur }}" disabled="{{ setupRO }}" style="width:110px;height:42px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:15px;background:#fff;"></label>
+        <div style="font-size:13px;color:#5D6372;line-height:1.5;">Used for capacity utilisation and the recommended split. Utilised = quantity × rating for the month.</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;"><span style="font-size:16px;font-weight:800;">Holidays</span><sc-if value="{{ setupCan }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ addHoliday }}" style="height:38px;padding:0 14px;border-radius:10px;border:1px dashed #2E2477;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">+ Add holiday</button></sc-if></div>
+        <sc-for list="{{ holidays }}" as="h" hint-placeholder-count="3">
+          <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF0F3;font-size:14px;"><span style="width:90px;font-weight:700;">{{ h.when }}</span><span style="flex:1;">{{ h.name }}</span><sc-if value="{{ h.can }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ h.onEdit }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">Edit</button></sc-if></div>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:16px;font-weight:800;">Who can do what</div>
+        <div style="overflow-x:auto;"><div style="min-width:330px;">
+          <div style="display:grid;grid-template-columns:minmax(118px,1.6fr) repeat(4,minmax(46px,1fr));gap:8px;padding:8px 0;font-size:11px;font-weight:700;color:#6A7080;border-bottom:1px solid #EEF0F3;"><div>ACTION</div><div style="text-align:center;">SALES</div><div style="text-align:center;">PROD. HEAD</div><div style="text-align:center;">SUPER­VISOR</div><div style="text-align:center;">MGMT</div></div>
+          <sc-for list="{{ permRows }}" as="p" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:minmax(118px,1.6fr) repeat(4,minmax(46px,1fr));gap:8px;padding:10px 0;border-bottom:1px solid #EEF0F3;align-items:center;font-size:14px;"><div style="font-weight:600;">{{ p.label }}</div>
+              <sc-for list="{{ p.cells }}" as="x" hint-placeholder-count="4"><div style="display:flex;justify-content:center;"><input type="checkbox" checked="{{ x.on }}" sc-camel-on-change="{{ x.onChange }}" disabled="{{ x.ro }}" style="width:22px;height:22px;accent-color:#179447;"></div></sc-for>
+            </div>
+          </sc-for>
+        </div></div>
+      </div>
+      <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <sc-if value="{{ notLegacy }}" hint-placeholder-val="{{ false }}"><div style="font-size:16px;font-weight:800;">Sign-in</div><div style="font-size:13.5px;color:#3A3F4E;line-height:1.5;">Everyone now signs in with their own email and password. Add people, change roles and send set-password links on the Team &amp; backups page.</div></sc-if>
+        <sc-if value="{{ isLegacy }}" hint-placeholder-val="{{ true }}"><div style="font-size:16px;font-weight:800;">Sign-in PINs</div>
+        <div style="font-size:13px;color:#5D6372;">Leave empty for no PIN. A department PIN overrides the default supervisor PIN. Digits only, up to 6.</div>
+        <sc-for list="{{ pinRows }}" as="p" hint-placeholder-count="5">
+          <label style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px;font-weight:600;color:#3A3F4E;">{{ p.label }}<input inputmode="numeric" autocomplete="off" value="{{ p.value }}" sc-camel-on-change="{{ p.onChange }}" disabled="{{ p.ro }}" placeholder="{{ p.ph }}" style="height:42px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:15px;letter-spacing:.15em;background:#fff;"></label>
+        </sc-for>
+        <div style="font-size:16px;font-weight:800;margin-top:8px;">This tablet</div>
+        <div style="font-size:13px;color:#5D6372;">Lock a department’s tablet so it always opens on that department’s supervisor sign-in. Set this on the tablet itself.</div>
+        </sc-if><sc-if value="{{ isLegacy }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ lockTabs }}" as="t" hint-placeholder-count="4"><button sc-camel-on-click="{{ t.onClick }}" style="height:40px;padding:0 12px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:13px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for></div></sc-if>
+      </div>
+      <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:16px;font-weight:800;">Shared data (all tablets)</div>
+        <div style="font-size:13.5px;font-weight:700;color:#2E2477;">Status: {{ syncState }}</div>
+        <sc-if value="{{ isLegacy }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:#5D6372;line-height:1.45;">Every tablet must use the same shared-data server, otherwise each tablet keeps its own copy. Open the app from the server address (e.g. http://192.168.1.20:8080) and it connects by itself. {{ syncAuto }}</div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Server address (only if not opened from the server)<input value="{{ syncUrlVal }}" sc-camel-on-change="{{ onSyncUrl }}" placeholder="http://192.168.1.20:8080/api/plan" style="height:42px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:14px;background:#fff;"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5D6372;">Data key (if the server has one)<input type="password" autocomplete="off" value="{{ syncKeyVal }}" sc-camel-on-change="{{ onSyncKey }}" style="height:42px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:14px;background:#fff;"></label>
+        <button sc-camel-on-click="{{ syncConnect }}" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">Connect</button></sc-if>
+        <sc-if value="{{ notLegacy }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5D6372;line-height:1.45;">Every signed-in device reads and saves the same plan on the server. Changes from other people appear within a few seconds.</div></sc-if>
+        <div style="font-size:16px;font-weight:800;margin-top:8px;">Backup</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button sc-camel-on-click="{{ exportData }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Download backup</button>
+          <sc-if value="{{ setupCan }}" hint-placeholder-val="{{ false }}"><label style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;">Restore backup…<input type="file" accept=".json,application/json" sc-camel-on-change="{{ importData }}" style="display:none;"></label></sc-if>
+        </div>
+        <sc-if value="{{ setupCan }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:16px;font-weight:800;margin-top:8px;">Go-live checklist</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#3A3F4E;border:1px solid #E3E5EA;border-radius:10px;padding:12px 14px;background:#fff;">
+            <sc-for list="{{ goLive }}" as="g" hint-placeholder-count="4"><div style="display:flex;gap:8px;"><span style="font-weight:800;color:{{ g.fg }};">{{ g.mark }}</span><span>{{ g.t }}</span></div></sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{ pg.monthly }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint="1" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <sc-raw-select aria-label="Month" value="{{ mpMonthSel.value }}" sc-camel-on-change="{{ mpMonthSel.onChange }}" style="height:38px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;"><sc-for list="{{ mpMonthSel.options }}" as="op" hint-placeholder-count="6"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+    <input value="{{ qMP }}" sc-camel-on-change="{{ on_qMP }}" aria-label="Search" placeholder="Search customer or rating" style="height:38px;width:220px;border:1px solid #D5D8E0;border-radius:9px;padding:0 12px;font-size:14px;background:#fff;">
+    <sc-raw-select aria-label="View" value="{{ mpViewSel.value }}" sc-camel-on-change="{{ mpViewSel.onChange }}" style="height:38px;border:1px solid #D5D8E0;border-radius:9px;padding:0 10px;font-size:14px;background:#fff;"><sc-for list="{{ mpViewSel.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+    <div style="flex:1;"></div>
+    <sc-if value="{{ mqPhaseShow }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ mqPhase }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Recommend</button></sc-if>
+    <button sc-camel-on-click="{{ printPage }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Print</button>
+    <button sc-camel-on-click="{{ mpExcel }}" style="height:38px;padding:0 14px;border-radius:9px;border:none;background:#2E2477;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;">Download Excel</button>
+    <sc-if value="{{ mqFreezeShow }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ mqFreeze }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">{{ mqFreezeLbl }}</button></sc-if>
+  </div>
+  <div class="mx-printhead" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:flex-end;"><div><div style="font-size:16px;font-weight:800;">MARSONS ENERGY PVT. LTD.</div><div style="font-size:13px;">MONTHLY PRODUCTION PLAN · {{ mpLabel }}</div></div><div style="font-size:11px;text-align:right;">MEPL/Prod./PP/05<br>{{ mpPrintDate }}</div></div></div>
+  <sc-if value="{{ mpPlan }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;">
+      <span style="font-size:15px;font-weight:800;color:{{ mqStatusFg }};font-variant-numeric:tabular-nums;">{{ mqStatus }}</span>
+      <label data-noprint="1" style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5D6372;font-weight:600;">Formal capacity<input type="number" min="1" aria-label="Formal capacity" placeholder="{{ mqCapPh }}" value="{{ mqCapIn }}" sc-camel-on-change="{{ mqCapChange }}" sc-camel-on-blur="{{ mqCapBlur }}" sc-camel-on-key-down="{{ mqCapKey }}" disabled="{{ mqCapRO }}" style="width:74px;height:32px;border:1px solid #D5D8E0;border-radius:7px;padding:0 8px;font-size:14px;font-weight:700;text-align:right;">MVA <span style="color:#8A90A0;">{{ mqShift }}</span></label>
+      <sc-if value="{{ mqSug }}" hint-placeholder-val="{{ false }}"><button data-noprint="1" sc-camel-on-click="{{ mqAccept }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">Accept suggestions</button></sc-if>
+      <sc-if value="{{ mqHasBL }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#3A3F4E;font-variant-numeric:tabular-nums;">{{ mqBL }}</span></sc-if>
+    </div>
+    <div class="mx-grid" style="background:#fff;border:1px solid #E3E6EC;border-radius:10px;overflow-x:auto;">
+      <div style="min-width:1240px;">
+        <div class="mx-sticky" style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:7px 10px;background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:11px;font-weight:800;color:#5D6372;align-items:end;line-height:1.2;">
+          <div title="Production priority">Pri.</div><div>S.No</div><div>Unit</div><div>EPC / Customer</div><div>Utility</div><div style="text-align:right;">kVA</div><div>Voltage</div><div>Wdg</div><div>Ph</div><div>BIS</div><div style="text-align:right;">Order qty</div><div style="text-align:right;color:#2E2477;">{{ mqM1 }}</div><div style="text-align:right;color:#2E2477;">{{ mqM2 }}</div><div style="text-align:right;color:#2E2477;">{{ mqM3 }}</div><div>Readiness</div><div style="text-align:right;">Ready stock</div><div style="text-align:right;" title="Order qty − ready stock − made earlier − this month">Balance after {{ mqM1 }}</div><div>Remarks</div><div style="text-align:right;">Total kVA</div>
+        </div>
+        <sc-if value="{{ mqNone }}" hint-placeholder-val="{{ false }}"><div style="padding:22px 16px;font-size:14px;color:#5D6372;">No orders planned for this quarter.</div></sc-if>
+        <sc-for list="{{ mqRows }}" as="r" hint-placeholder-count="8">
+          <sc-if value="{{ r.grp }}" hint-placeholder-val="{{ false }}"><div style="padding:5px 10px;background:#F4F5F8;border-top:1px solid #E3E6EC;font-size:12px;font-weight:800;color:#1B1E28;letter-spacing:.04em;">{{ r.grp }}</div></sc-if>
+          <sc-if value="{{ r.sub }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:5px 10px;border-top:1px solid #E3E6EC;background:#FBFBFC;font-size:12.5px;font-weight:800;color:#3A3F4E;font-variant-numeric:tabular-nums;"><div></div><div></div><div></div><div>{{ r.label }}</div><div></div><div></div><div></div><div></div><div></div><div></div><div style="text-align:right;">nos / MVA</div><sc-for list="{{ r.t }}" as="x" hint-placeholder-count="3"><div style="text-align:right;">{{ x }}</div></sc-for><div></div><div></div><div></div><div></div><div></div></div></sc-if>
+          <sc-if value="{{ r.row }}" hint-placeholder-val="{{ false }}">
+          <div class="mx-row" style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:5px 10px;border-top:1px solid #EEF0F3;align-items:center;font-size:13px;background:#fff;min-height:30px;">
+            <div title="{{ r.priTip }}" style="font-weight:800;color:{{ r.priFg }};font-size:12.5px;">{{ r.pri }}</div><div style="color:#6A7080;font-variant-numeric:tabular-nums;">{{ r.sn }}</div><div style="font-weight:700;font-size:12px;">{{ r.unit }}</div>
+            <button sc-camel-on-click="{{ r.onEdit }}" title="Open in Production Inputs" style="text-align:left;border:none;background:none;padding:0;cursor:pointer;font-size:13.5px;font-weight:700;color:#1B1E28;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.cust }} <span style="font-size:11px;color:#8A5300;font-weight:800;">{{ r.provisional }}</span></button>
+            <div style="color:#3A3F4E;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.utility }}</div><div style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">{{ r.kva }}</div><div style="color:#3A3F4E;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.kv }}</div><div style="font-size:12px;">{{ r.mat }}</div><div style="font-size:12px;">{{ r.ph }}</div><div style="font-size:12px;">{{ r.bis }}</div>
+            <div style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums;">{{ r.qty }}</div>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><div style="position:relative;"><input type="number" min="0" inputmode="numeric" aria-label="{{ c.al }}" title="{{ c.tip }}" placeholder="{{ c.ph }}" value="{{ c.value }}" sc-camel-on-change="{{ c.onChange }}" sc-camel-on-blur="{{ c.onBlur }}" sc-camel-on-key-down="{{ c.onKeyDown }}" disabled="{{ c.ro }}" style="height:30px;width:100%;box-sizing:border-box;border:1px solid {{ c.bd }};border-radius:6px;background:{{ c.bg }};color:{{ c.fg }};text-align:right;padding:0 6px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;"><sc-if value="{{ c.dot }}" hint-placeholder-val="{{ false }}"><span title="{{ c.tip }}" style="position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#C98A16;"></span></sc-if></div></sc-for>
+            <div style="color:{{ r.readyFg }};font-size:12.5px;font-variant-numeric:tabular-nums;">{{ r.ready }}</div>
+            <input type="number" min="0" aria-label="{{ r.rsC.al }}" value="{{ r.rsC.value }}" sc-camel-on-change="{{ r.rsC.onChange }}" sc-camel-on-blur="{{ r.rsC.onBlur }}" sc-camel-on-key-down="{{ r.rsC.onKeyDown }}" disabled="{{ r.rsC.ro }}" style="height:30px;width:100%;box-sizing:border-box;border:1px solid #E6E8EC;border-radius:6px;text-align:right;padding:0 6px;font-size:13px;font-variant-numeric:tabular-nums;">
+            <div style="text-align:right;font-weight:800;color:#2E2477;font-variant-numeric:tabular-nums;">{{ r.bal }}</div>
+            <input aria-label="{{ r.remC.al }}" value="{{ r.remC.value }}" sc-camel-on-change="{{ r.remC.onChange }}" sc-camel-on-blur="{{ r.remC.onBlur }}" sc-camel-on-key-down="{{ r.remC.onKeyDown }}" disabled="{{ r.remC.ro }}" style="height:30px;width:100%;box-sizing:border-box;border:1px solid #E6E8EC;border-radius:6px;padding:0 6px;font-size:12.5px;">
+            <div style="text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;">{{ r.tkva }}</div>
+          </div>
+          </sc-if>
+        </sc-for>
+        <div style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:7px 10px;border-top:2px solid #D5D8E0;background:#F7F8FA;font-weight:800;font-size:13.5px;align-items:center;font-variant-numeric:tabular-nums;">
+          <div></div><div></div><div></div><div>Grand total</div><div></div><div></div><div></div><div></div><div></div><div></div><div style="text-align:right;">nos</div><sc-for list="{{ mqT }}" as="x" hint-placeholder-count="3"><div style="text-align:right;">{{ x }}</div></sc-for><div></div><div style="text-align:right;">{{ mqRS }}</div><div></div><div></div><div style="text-align:right;">{{ mqTK }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:5px 10px;border-top:1px solid #E3E6EC;background:#FBFBFC;font-weight:700;font-size:12.5px;align-items:center;font-variant-numeric:tabular-nums;">
+          <div></div><div></div><div></div><div style="color:#5D6372;">MVA · % of formal capacity</div><div></div><div></div><div></div><div></div><div></div><div></div><div style="text-align:right;color:#5D6372;">MVA</div><sc-for list="{{ mqTM }}" as="x" hint-placeholder-count="3"><div style="text-align:right;">{{ x }}</div></sc-for><div></div><div></div><div></div><div></div><div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:34px 30px 42px minmax(150px,1.6fr) 84px 58px 96px 34px 24px 32px 50px 60px 60px 60px 74px 56px 60px minmax(90px,1fr) 70px;gap:6px;padding:5px 10px;border-top:1px solid #EEF0F3;background:#FBFBFC;font-weight:700;font-size:12.5px;align-items:center;font-variant-numeric:tabular-nums;">
+          <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div style="text-align:right;color:#5D6372;">%</div><sc-for list="{{ mqU }}" as="u" hint-placeholder-count="3"><div title="{{ u.tip }}" style="text-align:right;color:{{ u.fg }};background:{{ u.bg }};border-radius:4px;padding:1px 4px;">{{ u.txt }}</div></sc-for><div></div><div></div><div></div><div></div><div></div>
+        </div>
+      </div>
+    </div>
+    <div data-noprint="1" style="font-size:12px;color:#6A7080;">{{ mqNote }}</div>
+    <div class="mx-printsign" style="display:none;justify-content:space-between;font-size:12px;font-weight:700;padding-top:24px;"><span>PREPARED BY</span><span>APPROVED BY</span><span>DATE: {{ mpPrintDate }}</span></div>
+  </sc-if>
+  <sc-if value="{{ mpOrders }}" hint-placeholder-val="{{ true }}">
+    <div class="mx-scroll" style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:1280px;">
+        <div class="mx-sticky" style="display:grid;grid-template-columns:44px minmax(200px,1.5fr) 100px 112px 70px 80px 60px 120px 96px 96px minmax(140px,1fr) 110px 130px;gap:10px;padding:11px 16px;background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:12px;font-weight:700;color:#6A7080;">
+          <div>S.NO</div><div>CUSTOMER</div><div>RATING</div><div>THIS MONTH</div><div>DONE</div><div>BALANCE</div><div>PRI.</div><div>SHED</div><div>START</div><div>FINISH</div><div>CURRENT STAGE</div><div>STATUS</div><div data-noprint="1"></div>
+        </div>
+        <sc-for list="{{ mpRows }}" as="r" hint-placeholder-count="10">
+          <div class="mx-row" style="display:grid;grid-template-columns:44px minmax(200px,1.5fr) 100px 112px 70px 80px 60px 120px 96px 96px minmax(140px,1fr) 110px 130px;gap:10px;padding:12px 16px;border-top:1px solid #EEF0F3;background:#fff;align-items:center;font-size:14px;">
+            <div style="color:#8A90A0;font-weight:700;">{{ r.sn }}</div>
+            <div style="font-weight:700;">{{ r.cust }}</div>
+            <div style="font-weight:600;">{{ r.rating }}</div>
+            <div style="display:flex;flex-direction:column;gap:1px;"><span><b>{{ r.qm }}</b> <span style="color:#8A90A0;">of {{ r.qty }}</span></span><sc-if value="{{ r.carry }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#B3261E;font-weight:700;">{{ r.carry }}</span></sc-if><sc-if value="{{ r.orig }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#8A90A0;">{{ r.orig }}</span></sc-if></div>
+            <div style="font-weight:700;color:#12693A;">{{ r.doneN }}</div>
+            <div style="display:flex;flex-direction:column;gap:1px;"><b style="color:{{ r.balFg }};">{{ r.bal }}</b><sc-if value="{{ r.ordBal }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#8A90A0;">{{ r.ordBal }}</span></sc-if></div>
+            <div style="font-weight:800;color:#2E2477;">{{ r.pri }}</div>
+            <div style="color:#3A3F4E;font-size:13px;">{{ r.shedName }}</div>
+            <div>{{ r.start }}</div>
+            <div style="font-weight:700;color:{{ r.endFg }};">{{ r.end }}</div>
+            <div style="font-size:13px;color:#3A3F4E;">{{ r.stage }}</div>
+            <div><span style="padding:4px 10px;border-radius:999px;background:{{ r.stBg }};color:{{ r.stFg }};font-size:12px;font-weight:700;">{{ r.status }}</span></div>
+            <div data-noprint="1" style="display:flex;gap:6px;justify-content:flex-end;"><sc-if value="{{ r.can }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onEdit }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">Edit</button><button sc-camel-on-click="{{ r.onDelete }}" style="height:34px;width:34px;border-radius:8px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-weight:800;cursor:pointer;">✕</button></sc-if></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ mpCal }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:880px;">
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:12px;font-weight:700;color:#6A7080;">
+          <div style="padding:9px 12px;">MON</div><div style="padding:9px 12px;">TUE</div><div style="padding:9px 12px;">WED</div><div style="padding:9px 12px;">THU</div><div style="padding:9px 12px;">FRI</div><div style="padding:9px 12px;">SAT</div><div style="padding:9px 12px;">SUN</div>
+        </div>
+        <sc-for list="{{ monWeeks }}" as="wk" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #EEF0F3;">
+            <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
+              <button sc-camel-on-click="{{ d.onClick }}" style="min-height:118px;border:none;border-left:1px solid #EEF0F3;background:{{ d.bg }};padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;opacity:{{ d.op }};">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span style="font-size:14px;font-weight:800;color:{{ d.fg }};">{{ d.num }}</span><span style="font-size:11px;color:#8A90A0;font-weight:600;">{{ d.note }}</span></div>
+                <sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="2"><div style="width:100%;font-size:11.5px;font-weight:600;background:#F7F8FA;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center;"><span style="width:7px;height:7px;border-radius:50%;background:{{ c.color }};flex-shrink:0;"></span><span style="overflow:hidden;text-overflow:ellipsis;">{{ c.txt }}</span></div></sc-for>
+                <span style="font-size:11px;color:#2E2477;font-weight:700;">{{ d.more }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="font-size:12.5px;color:#8A90A0;">Click a day to see every activity on it.</div>
+  </sc-if>
+  <sc-if value="{{ mpJobs }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow:auto;max-height:76vh;">
+      <div style="min-width:{{ jobMinW }}px;">
+        <div style="display:grid;grid-template-columns:{{ jobGrid }};gap:6px;padding:11px 14px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;position:sticky;top:0;z-index:2;">
+          <div>NO. / LOT</div>
+          <sc-for list="{{ jobCols }}" as="c" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:{{ c.color }};"></span>{{ c.name }}</div></sc-for>
+          <div>READY</div>
+        </div>
+        <sc-for list="{{ jobRows }}" as="j" hint-placeholder-count="10">
+          <div style="display:grid;grid-template-columns:{{ jobGrid }};gap:6px;padding:7px 14px;border-top:1px solid #EEF0F3;align-items:center;font-size:12.5px;">
+            <div style="display:flex;flex-direction:column;gap:1px;"><span style="font-weight:700;font-size:13.5px;">{{ j.title }}</span><span style="color:#8A90A0;">{{ j.sub }}</span></div>
+            <sc-for list="{{ j.cells }}" as="c" hint-placeholder-count="7"><div title="{{ c.title }}" style="padding:7px 4px;border-radius:7px;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.txt }}</div></sc-for>
+            <div style="font-weight:800;color:{{ j.endFg }};">{{ j.end }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="font-size:12.5px;color:#8A90A0;">Green = done · Blue = started · Red = delayed · White = planned</div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{ pg.calendar }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint="1" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <div style="display:flex;gap:4px;background:#fff;border:1px solid #E3E6EC;border-radius:12px;padding:4px;">
+      <sc-for list="{{ calViews }}" as="t" hint-placeholder-count="3"><button sc-camel-on-click="{{ t.onClick }}" style="height:40px;padding:0 20px;border-radius:9px;border:none;background:{{ t.bg }};color:{{ t.fg }};font-size:14.5px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button sc-camel-on-click="{{ calPrev }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:17px;cursor:pointer;">‹</button>
+      <div style="font-size:16px;font-weight:800;min-width:190px;text-align:center;">{{ calLabel }}</div>
+      <button sc-camel-on-click="{{ calNext }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:17px;cursor:pointer;">›</button>
+      <button sc-camel-on-click="{{ calToday }}" style="height:42px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Today</button>
+    </div>
+    <input value="{{ qCal }}" sc-camel-on-change="{{ on_qCal }}" placeholder="Search customer or rating…" style="height:42px;width:min(260px,100%);border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:14.5px;background:#fff;">
+    <div style="flex:1;"></div>
+    <sc-for list="{{ calSheds }}" as="t" hint-placeholder-count="4"><button sc-camel-on-click="{{ t.onClick }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:13.5px;font-weight:600;cursor:pointer;">{{ t.label }}</button></sc-for>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5D6372;align-items:center;">
+    <sc-for list="{{ calLegend }}" as="l" hint-placeholder-count="7"><span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:3px;background:{{ l.color }};"></span>{{ l.name }}</span></sc-for>
+    <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:3px;background:#FCE9E7;border:1px solid #B3261E;"></span>Delayed</span>
+    <span style="font-weight:600;color:#2E2477;">{{ calHint }}</span>
+  </div>
+
+  <sc-if value="{{ calDay }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ calEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px;background:#fff;border:1px solid #E3E6EC;border-radius:14px;color:#8A90A0;font-size:14.5px;">{{ calEmptyTxt }}</div></sc-if>
+    <sc-for list="{{ dayGroups }}" as="g" hint-placeholder-count="3">
+      <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow:hidden;">
+        <div style="padding:12px 18px;background:#F3F2FA;display:flex;justify-content:space-between;gap:10px;"><span style="font-size:15px;font-weight:800;color:#2E2477;">{{ g.name }}</span><span style="font-size:13px;color:#5D6372;font-weight:600;">{{ g.count }}</span></div>
+        <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="4">
+          <div style="display:flex;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid #EEF0F3;flex-wrap:wrap;">
+            <span style="width:12px;height:12px;border-radius:50%;background:{{ i.color }};flex-shrink:0;"></span>
+            <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px;">
+              <span style="font-size:15px;font-weight:700;">{{ i.name }} · {{ i.cust }} {{ i.rating }}</span>
+              <span style="font-size:12.5px;color:#5D6372;">{{ i.job }} {{ i.qtyTxt }} · {{ i.planned }} · {{ i.note }}</span>
+            </div>
+            <span style="padding:4px 10px;border-radius:999px;background:{{ i.stBg }};color:{{ i.stFg }};font-size:12px;font-weight:700;">{{ i.status }}</span>
+            <div style="display:flex;gap:6px;">
+              <sc-if value="{{ i.hasDocs }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ i.onDocs }}" title="Drawings, work order, GTP" style="height:40px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:600;font-size:13px;cursor:pointer;">Docs ({{ i.docsN }})</button></sc-if>
+              <sc-if value="{{ i.canStart }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ i.onStart }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid #A9BEEB;background:#E7EEFC;color:#2549A6;font-weight:700;font-size:13.5px;cursor:pointer;">Start</button></sc-if>
+              <sc-if value="{{ i.canDone }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ i.onDone }}" style="height:40px;padding:0 14px;border-radius:9px;border:none;background:#179447;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">Done</button></sc-if>
+              <sc-if value="{{ i.canEdit }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ i.onEdit }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13.5px;cursor:pointer;">Edit</button></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ calWeek }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:980px;">
+        <div style="display:grid;grid-template-columns:130px repeat({{ wkN }},minmax(140px,1fr));background:#F7F8FA;border-bottom:1px solid #E3E6EC;">
+          <div style="padding:10px 14px;font-size:12px;font-weight:700;color:#6A7080;">SHED</div>
+          <sc-for list="{{ wkDays }}" as="d" hint-placeholder-count="6"><button sc-camel-on-click="{{ d.onClick }}" style="border:none;border-left:1px solid #EEF0F3;background:{{ d.bg }};padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;"><span style="font-size:12px;font-weight:700;color:{{ d.sub }};">{{ d.wd }}</span><span style="font-size:16px;font-weight:800;color:{{ d.fg }};">{{ d.num }}</span></button></sc-for>
+        </div>
+        <sc-for list="{{ wkRows }}" as="r" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:130px repeat({{ wkN }},minmax(140px,1fr));border-bottom:1px solid #EEF0F3;">
+            <div style="padding:12px 14px;font-size:14px;font-weight:800;color:#2E2477;background:#FBFBFC;">{{ r.name }}</div>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6">
+              <div sc-camel-on-drag-over="{{ c.onDragOver }}" sc-camel-on-drop="{{ c.onDrop }}" style="border-left:1px solid #EEF0F3;padding:8px;display:flex;flex-direction:column;gap:5px;min-height:120px;background:{{ c.bg }};">
+                <sc-if value="{{ c.warn }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;font-weight:800;color:#B3261E;background:#FCE9E7;border-radius:5px;padding:3px 6px;">{{ c.warn }}</div></sc-if>
+                <sc-for list="{{ c.chips }}" as="x" hint-placeholder-count="3">
+                  <div draggable="{{ x.drag }}" sc-camel-on-drag-start="{{ x.onDragStart }}" sc-camel-on-click="{{ x.onClick }}" title="{{ x.title }}" style="font-size:12.5px;font-weight:600;color:#1B1E28;background:{{ x.bg }};border-radius:8px;padding:6px 8px;cursor:{{ x.cursor }};line-height:1.3;display:flex;gap:6px;align-items:flex-start;"><span style="width:8px;height:8px;border-radius:50%;background:{{ x.color }};flex-shrink:0;margin-top:5px;"></span><span>{{ x.txt }}</span></div>
+                </sc-for>
+                <sc-if value="{{ c.more }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ c.onMore }}" style="border:none;background:none;text-align:left;padding:2px;font-size:12px;font-weight:700;color:#2E2477;cursor:pointer;">{{ c.more }}</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ calMonth }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:880px;">
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:12px;font-weight:700;color:#6A7080;">
+          <div style="padding:9px 12px;">MON</div><div style="padding:9px 12px;">TUE</div><div style="padding:9px 12px;">WED</div><div style="padding:9px 12px;">THU</div><div style="padding:9px 12px;">FRI</div><div style="padding:9px 12px;">SAT</div><div style="padding:9px 12px;">SUN</div>
+        </div>
+        <sc-for list="{{ monWeeks }}" as="wk" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #EEF0F3;">
+            <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
+              <button sc-camel-on-click="{{ d.onClick }}" style="min-height:118px;border:none;border-left:1px solid #EEF0F3;background:{{ d.bg }};padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;opacity:{{ d.op }};">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span style="font-size:14px;font-weight:800;color:{{ d.fg }};">{{ d.num }}</span><span style="font-size:11px;color:#8A90A0;font-weight:600;">{{ d.note }}</span></div>
+                <sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="2"><div style="width:100%;font-size:11.5px;font-weight:600;background:#F7F8FA;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center;"><span style="width:7px;height:7px;border-radius:50%;background:{{ c.color }};flex-shrink:0;"></span><span style="overflow:hidden;text-overflow:ellipsis;">{{ c.txt }}</span></div></sc-for>
+                <span style="font-size:11px;color:#2E2477;font-weight:700;">{{ d.more }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{ pg.dept }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <sc-if value="{{ showDeptTabs }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ deptTabs }}" as="t" hint-placeholder-count="7"><button sc-camel-on-click="{{ t.onClick }}" style="height:46px;padding:0 16px;border-radius:12px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:3px;background:{{ t.dot }};"></span>{{ t.label }}</button></sc-for></sc-if>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <sc-for list="{{ dViews }}" as="t" hint-placeholder-count="5"><button sc-camel-on-click="{{ t.onClick }}" style="height:46px;padding:0 16px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:600;cursor:pointer;">{{ t.label }} · {{ t.extra }}</button></sc-for>
+    <input value="{{ qDept }}" sc-camel-on-change="{{ on_qDept }}" placeholder="Search customer or rating…" style="height:42px;width:min(260px,100%);border:1px solid #D5D8E0;border-radius:12px;padding:0 14px;font-size:14.5px;background:#fff;">
+    <span style="margin-left:auto;font-size:13.5px;color:#5D6372;">{{ deptUse }}</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div style="display:flex;gap:4px;background:#fff;border:1px solid #E3E6EC;border-radius:12px;padding:4px;"><sc-for list="{{ dModes }}" as="t" hint-placeholder-count="2"><button sc-camel-on-click="{{ t.onClick }}" style="height:38px;padding:0 18px;border-radius:9px;border:none;background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:700;cursor:pointer;">{{ t.label }}</button></sc-for></div>
+    <sc-if value="{{ dCal }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ dPrev }}" style="width:40px;height:40px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">‹</button><span style="font-size:16px;font-weight:800;min-width:140px;text-align:center;">{{ dMonthLabel }}</span><button sc-camel-on-click="{{ dNextMonth }}" style="width:40px;height:40px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">›</button></sc-if>
+  </div>
+  <sc-if value="{{ dCal }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+      <div style="min-width:880px;">
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#F7F8FA;border-bottom:1px solid #E3E6EC;font-size:12px;font-weight:700;color:#6A7080;">
+          <div style="padding:9px 12px;">MON</div><div style="padding:9px 12px;">TUE</div><div style="padding:9px 12px;">WED</div><div style="padding:9px 12px;">THU</div><div style="padding:9px 12px;">FRI</div><div style="padding:9px 12px;">SAT</div><div style="padding:9px 12px;">SUN</div>
+        </div>
+        <sc-for list="{{ monWeeks }}" as="wk" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #EEF0F3;">
+            <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
+              <button sc-camel-on-click="{{ d.onClick }}" style="min-height:118px;border:none;border-left:1px solid #EEF0F3;background:{{ d.bg }};padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;opacity:{{ d.op }};">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span style="font-size:14px;font-weight:800;color:{{ d.fg }};">{{ d.num }}</span><span style="font-size:11px;color:#8A90A0;font-weight:600;">{{ d.note }}</span></div>
+                <sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="2"><div style="width:100%;font-size:11.5px;font-weight:600;background:#F7F8FA;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center;"><span style="width:7px;height:7px;border-radius:50%;background:{{ c.color }};flex-shrink:0;"></span><span style="overflow:hidden;text-overflow:ellipsis;">{{ c.txt }}</span></div></sc-for>
+                <span style="font-size:11px;color:#2E2477;font-weight:700;">{{ d.more }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ dList }}" hint-placeholder-val="{{ true }}">
+  <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow:hidden;">
+    <sc-for list="{{ dRows }}" as="r" hint-placeholder-count="8">
+      <sc-if value="{{ r.hdr }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 18px;background:#F4F5F8;border-top:{{ r.hdrTop }} solid #E3E6EC;"><span style="width:12px;height:12px;border-radius:3px;background:{{ r.hdrC }};"></span><span style="font-size:14px;font-weight:800;color:#1B1E28;letter-spacing:.02em;">{{ r.hdr }}</span><span style="font-size:13px;color:#5D6372;font-weight:600;">{{ r.hdrN }}</span></div></sc-if>
+      <div class="mx-row" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px 14px 15px;border-top:1px solid #EEF0F3;border-left:3px solid {{ r.rowBar }};background:{{ r.rowBg }};">
+        <span style="width:12px;height:12px;border-radius:50%;background:{{ r.color }};flex-shrink:0;"></span>
+        <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px;">
+          <span style="font-size:16.5px;font-weight:800;color:#1B1E28;">{{ r.cust }} · {{ r.rating }}</span>
+          <span style="font-size:13.5px;color:#5D6372;">{{ r.shedJob }} · planned {{ r.planned }}</span>
+          <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8A5800;font-weight:600;">{{ r.note }}</span></sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:#5D6372;min-width:110px;">
+          <span>Started <b style="color:#2549A6;">{{ r.aS }}</b></span><span>Finished <b style="color:#12693A;">{{ r.aE }}</b></span>
+        </div>
+        <span style="padding:5px 12px;border-radius:999px;background:{{ r.stBg }};color:{{ r.stFg }};font-size:12.5px;font-weight:700;">{{ r.status }}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <sc-if value="{{ r.hasDocs }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onDocs }}" title="Drawings, work order, GTP" style="height:50px;padding:0 16px;border-radius:11px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:700;font-size:14px;cursor:pointer;">Docs ({{ r.docsN }})</button></sc-if>
+          <sc-if value="{{ r.canStart }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onStart }}" style="flex:1 1 110px;height:56px;min-width:110px;padding:0 18px;border-radius:11px;border:1px solid #2549A6;background:#2549A6;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Start</button></sc-if>
+          <sc-if value="{{ r.canDone }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onDone }}" style="flex:1 1 110px;height:56px;min-width:110px;padding:0 18px;border-radius:11px;border:1px solid {{ r.dnBd }};background:{{ r.dnBg }};color:{{ r.dnFg }};font-weight:800;font-size:15px;cursor:pointer;">Done</button></sc-if>
+          <sc-if value="{{ r.canEdit }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ r.onEdit }}" style="height:50px;padding:0 16px;border-radius:11px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:14px;cursor:pointer;">{{ r.editLabel }}</button></sc-if>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ dEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:28px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
+        <span style="font-size:16px;font-weight:700;color:#1B1E28;">{{ dEmptyTxt }}</span>
+        <sc-if value="{{ dNext }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#5D6372;">{{ dNext }}</span></sc-if>
+        <sc-if value="{{ dShowWeekBtn }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ dShowWeek }}" style="height:46px;padding:0 18px;border-radius:11px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:14.5px;cursor:pointer;">Show this week</button></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+</sc-if>
+
+
+<sc-if value="{{ pg.team }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div style="font-size:17px;font-weight:800;flex:1;">People who can sign in</div>
+        <button sc-camel-on-click="{{ tReload }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:600;font-size:13.5px;cursor:pointer;">Refresh</button>
+        <button sc-camel-on-click="{{ tAdd }}" style="height:40px;padding:0 16px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">+ Add person</button></div>
+      <sc-if value="{{ tLoading }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;"><div style="height:52px;border-radius:10px;background:#F1F2F5;"></div><div style="height:52px;border-radius:10px;background:#F4F5F7;"></div><div style="height:52px;border-radius:10px;background:#F7F8FA;"></div></div></sc-if>
+      <sc-if value="{{ tErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:14px;color:#B3261E;font-weight:600;">{{ tErr }}</div></sc-if>
+      <sc-if value="{{ tNoUsers }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5D6372;">No one else yet. Press “+ Add person” for each member of the team.</div></sc-if>
+      <sc-for list="{{ tUsers }}" as="u" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #EEF0F3;border-radius:12px;padding:10px 12px;">
+          <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;"><span style="font-weight:800;font-size:15px;">{{ u.name }}</span><span style="font-size:13px;color:#5D6372;overflow:hidden;text-overflow:ellipsis;">{{ u.email }}</span></div>
+          <div style="flex:0 1 200px;display:flex;flex-direction:column;gap:2px;"><span style="font-size:13.5px;font-weight:700;color:#2E2477;">{{ u.roleTxt }}</span><span style="font-size:12.5px;font-weight:600;color:{{ u.statusFg }};">{{ u.statusTxt }}</span></div>
+          <sc-if value="{{ u.canEdit }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button sc-camel-on-click="{{ u.onLink }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:600;font-size:13px;cursor:pointer;">{{ u.linkLabel }}</button>
+            <button sc-camel-on-click="{{ u.onEdit }}" style="height:38px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-weight:700;font-size:13px;cursor:pointer;">Edit</button>
+          </div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div style="flex:1;display:flex;flex-direction:column;gap:2px;"><div style="font-size:17px;font-weight:800;">Backups</div><div style="font-size:13px;color:#5D6372;">The whole plan is saved automatically every night at 2:00 AM and kept for 120 days. Every change is also kept as a version for 30 days.</div></div>
+        <button sc-camel-on-click="{{ tBackupNow }}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #2E2477;background:#fff;color:#2E2477;font-weight:700;font-size:14px;cursor:pointer;">Back up now</button></div>
+      <div style="font-size:14px;font-weight:700;color:#12693A;">{{ tLastBackup }}</div>
+      <sc-if value="{{ tNoBackups }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5D6372;">No backups yet. Press “Back up now” to make the first one.</div></sc-if>
+      <sc-for list="{{ tBackups }}" as="b" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #EEF0F3;padding:8px 0;">
+          <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:2px;"><span style="font-weight:700;font-size:14px;">{{ b.when }} · {{ b.kind }}</span><span style="font-size:12.5px;color:#5D6372;">{{ b.ver }}</span></div>
+          <button sc-camel-on-click="{{ b.onOpen }}" style="height:36px;padding:0 12px;border-radius:9px;border:1px solid #D5D8E0;background:#fff;color:#3A3F4E;font-weight:600;font-size:13px;cursor:pointer;">Download</button>
+          <sc-if value="{{ b.canRestore }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ b.onRestore }}" style="height:36px;padding:0 12px;border-radius:9px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-weight:600;font-size:13px;cursor:pointer;">Restore</button></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ linkOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint="1" style="position:fixed;inset:0;background:rgba(20,22,32,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:18px;width:min(560px,100%);padding:22px;display:flex;flex-direction:column;gap:12px;">
+      <div style="font-size:19px;font-weight:800;">Set-password link for {{ linkName }}</div>
+      <div style="font-size:14px;color:#5D6372;line-height:1.5;">Send this link to {{ linkEmail }}. It works once and lasts 7 days. When they open it they choose their own password and are signed in. After that they sign in with their email and that password.</div>
+      <div style="font-size:13px;font-family:ui-monospace,Menlo,monospace;background:#F7F8FA;border:1px solid #E3E6EC;border-radius:10px;padding:10px;word-break:break-all;user-select:all;">{{ linkUrl }}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button sc-camel-on-click="{{ linkCopy }}" style="height:44px;padding:0 16px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Copy link</button>
+        <a href="{{ linkMail }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid #2E2477;background:#fff;color:#2E2477;font-weight:700;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;">Write an email…</a>
+        <button sc-camel-on-click="{{ linkClose }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:600;font-size:14px;cursor:pointer;">Done</button>
+      </div>
+      <sc-if value="{{ linkCopied }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#12693A;font-weight:700;">Copied.</div></sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ pg.reports }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;" data-noprint="1">
+    <button sc-camel-on-click="{{ repPrev }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">‹</button>
+    <div style="font-size:17px;font-weight:800;min-width:150px;text-align:center;">{{ repLabel }}</div>
+    <button sc-camel-on-click="{{ repNext }}" style="width:42px;height:42px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-size:16px;cursor:pointer;">›</button>
+    <button sc-camel-on-click="{{ printPage }}" style="height:42px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#2E2477;font-size:13.5px;font-weight:700;cursor:pointer;margin-left:auto;">Print report</button>
+  </div>
+  <div style="background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+    <div style="font-size:18px;font-weight:800;">Key takeaways · {{ repLabel }}</div>
+    <sc-for list="{{ sumLines }}" as="l" hint-placeholder-count="5"><div style="display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.45;"><span style="width:8px;height:8px;border-radius:50%;background:{{ l.tone }};flex-shrink:0;transform:translateY(-2px);"></span><span>{{ l.txt }}</span></div></sc-for>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:6px;">
+      <sc-for list="{{ repKpis }}" as="k" hint-placeholder-count="4"><div style="background:#F7F8FA;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;"><span style="font-size:12.5px;font-weight:700;color:#5D6372;">{{ k.label }}</span><span style="font-size:24px;font-weight:800;color:{{ k.fg }};">{{ k.value }}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start;">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+      <div style="font-size:16px;font-weight:800;">Transformers per month · planned vs done</div>
+      <sc-for list="{{ repMonths }}" as="m" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:60px minmax(0,1fr) 90px;gap:12px;align-items:center;">
+          <div style="font-size:14px;font-weight:700;">{{ m.label }}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;"><div style="height:12px;border-radius:6px;background:#E3E1F3;width:{{ m.pw }}%;"></div><div style="height:12px;border-radius:6px;background:#179447;width:{{ m.cw }}%;"></div></div>
+          <div style="font-size:13.5px;text-align:right;"><b>{{ m.done }}</b> / {{ m.planned }}</div>
+        </div>
+      </sc-for>
+      <div style="display:flex;gap:14px;font-size:12.5px;color:#5D6372;"><span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:8px;border-radius:3px;background:#E3E1F3;"></span>Planned</span><span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:8px;border-radius:3px;background:#179447;"></span>Done</span></div>
+    </div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="font-size:16px;font-weight:800;">Shed capacity used · {{ repLabel }}</div>
+      <sc-for list="{{ repSheds }}" as="s" hint-placeholder-count="3">
+        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 50px;gap:12px;align-items:center;"><div style="font-size:14px;font-weight:700;">{{ s.name }}</div><div style="position:relative;height:12px;background:#EEF0F4;border-radius:6px;"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ s.w }}%;background:{{ s.bar }};border-radius:6px;"></div></div><div style="font-weight:800;text-align:right;color:{{ s.bar }};">{{ s.pct }}%</div></div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow-x:auto;">
+    <div style="padding:16px 18px 10px;font-size:16px;font-weight:800;">Departments · planned vs actual</div>
+    <div style="min-width:640px;">
+      <div style="display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(90px,1fr));gap:10px;padding:9px 18px;background:#F7F8FA;font-size:12px;font-weight:700;color:#6A7080;"><div>DEPARTMENT</div><div>DONE</div><div>ON TIME</div><div>DELAYED NOW</div><div>STILL TO DO</div></div>
+      <sc-for list="{{ repDepts }}" as="d" hint-placeholder-count="7">
+        <div style="display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(90px,1fr));gap:10px;padding:10px 18px;border-top:1px solid #EEF0F3;font-size:14px;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;"><span style="width:10px;height:10px;border-radius:3px;background:{{ d.color }};"></span>{{ d.name }}</div><div>{{ d.done }}</div><div style="font-weight:700;color:{{ d.otFg }};">{{ d.ontime }}</div><div style="font-weight:700;color:{{ d.dlFg }};">{{ d.delayed }}</div><div>{{ d.pending }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start;">
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow:hidden;">
+      <div style="padding:16px 18px 10px;font-size:16px;font-weight:800;">Delayed or late orders</div>
+      <sc-for list="{{ repLate }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid #EEF0F3;font-size:14px;"><div style="display:flex;flex-direction:column;"><span style="font-weight:700;">{{ r.name }}</span><span style="font-size:12.5px;color:#5D6372;">{{ r.why }}</span></div><span style="font-weight:700;color:#B3261E;white-space:nowrap;">{{ r.end }}</span></div></sc-for>
+      <sc-if value="{{ repLateNone }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 18px;border-top:1px solid #EEF0F3;color:#12693A;font-weight:600;">All orders on time.</div></sc-if>
+    </div>
+    <div style="background:#fff;border:1px solid #E3E6EC;border-radius:14px;overflow:hidden;">
+      <div style="padding:16px 18px 10px;font-size:16px;font-weight:800;">Change history</div>
+      <div style="max-height:420px;overflow:auto;">
+        <sc-for list="{{ histRows }}" as="h" hint-placeholder-count="6"><div style="padding:9px 18px;border-top:1px solid #EEF0F3;font-size:13.5px;display:flex;flex-direction:column;gap:2px;"><span>{{ h.what }}</span><span style="font-size:12px;color:#8A90A0;">{{ h.who }} · {{ h.when }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+</sc-if>
+  </main>
+
+  <sc-if value="{{ pfOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-pf="1" data-noprint="1" data-planner="1" style="position:fixed;inset:0;background:rgba(20,22,35,.4);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;">
+      <div style="background:#fff;border-radius:16px;width:min(1480px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(20,22,35,.25);">
+        <div style="padding:16px 20px;border-bottom:1px solid #EEF0F3;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:3px;"><span style="font-size:19px;font-weight:800;color:#1B1E28;">{{ pfTitle }}</span><span style="font-size:13px;color:#5D6372;">Choose shed and monthly quantity, or use the recommended split (by capacity and priority). Blank months = after this quarter.</span></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:13px;font-weight:700;color:#5D6372;">Quarter starts</span><sc-raw-select aria-label="Quarter starts" value="{{ pfM.value }}" sc-camel-on-change="{{ pfM.onChange }}" style="height:36px;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:13.5px;background:#fff;color:#1B1E28;"><sc-for list="{{ pfM.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select><span style="font-size:13px;font-weight:700;color:#5D6372;margin-left:6px;">Empty sheds →</span><sc-raw-select aria-label="Shed for all" value="{{ pfAll.value }}" sc-camel-on-change="{{ pfAll.onChange }}" style="height:36px;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:13.5px;background:#fff;color:#1B1E28;"><sc-for list="{{ pfAll.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select><button sc-camel-on-click="{{ pfFillSh }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#2E2477;">Fill</button></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 20px;border-bottom:1px solid #EEF0F3;background:#FBFBFC;">
+          <sc-for list="{{ pfUse }}" as="u" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:5px;"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;"><span style="font-weight:800;color:#1B1E28;">{{ u.m }}</span><span style="font-weight:700;color:{{ u.fg }};">{{ u.nos }} nos · {{ u.mv }} · {{ u.pct }}</span></div><div style="height:8px;background:#EEF0F4;border-radius:4px;overflow:hidden;"><div style="height:100%;width:{{ u.w }}%;background:{{ u.bar }};"></div></div></div></sc-for>
+        </div>
+        <div style="overflow:auto;flex:1;">
+          <div style="min-width:1240px;">
+            <div style="display:grid;grid-template-columns:52px minmax(190px,1.6fr) 62px 128px 96px 74px 74px 74px 64px 58px 66px minmax(150px,1fr);gap:8px;padding:9px 20px;background:#F7F8FA;font-size:11px;font-weight:800;color:#6A7080;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;z-index:1;align-items:end;">
+              <span>Prod. no.</span><span>Customer · rating · sales priority</span><span>Total order qty</span><span>Shed</span><span>Prod. priority</span><span>{{ pfH0 }}</span><span>{{ pfH1 }}</span><span>{{ pfH2 }}</span><span>Ready stock</span><span>Sched.</span><span>Balance qty</span><span>Recommended</span>
+            </div>
+            <sc-for list="{{ pfRows }}" as="r" hint-placeholder-count="6">
+              <div title="{{ r.rowKey }}" data-row="1" style="display:grid;grid-template-columns:52px minmax(190px,1.6fr) 62px 128px 96px 74px 74px 74px 64px 58px 66px minmax(150px,1fr);gap:8px;padding:8px 20px;border-top:1px solid #EEF0F3;align-items:center;">
+                <input type="number" min="0" aria-label="Production number" value="{{ r.seq.value }}" sc-camel-on-change="{{ r.seq.onChange }}" style="height:36px;width:100%;box-sizing:border-box;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;">
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0;"><span style="font-weight:800;font-size:14px;color:#1B1E28;">{{ r.cust }}</span><span style="font-size:12px;color:#5D6372;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">{{ r.spec }}<span style="padding:1px 6px;border-radius:5px;background:{{ r.sBg }};color:{{ r.sFg }};font-weight:800;font-size:11px;">{{ r.sTxt }}</span></span></div>
+                <span style="font-weight:800;font-size:15px;text-align:center;font-variant-numeric:tabular-nums;">{{ r.qty }}</span>
+                <sc-raw-select aria-label="Shed" value="{{ r.sh.value }}" sc-camel-on-change="{{ r.sh.onChange }}" style="height:36px;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:13.5px;background:#fff;color:#1B1E28;border-color:{{ r.shBd }};"><sc-for list="{{ r.sh.options }}" as="op" hint-placeholder-count="4"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+                <sc-raw-select aria-label="Production priority" value="{{ r.pl.value }}" sc-camel-on-change="{{ r.pl.onChange }}" style="height:36px;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:13.5px;background:#fff;color:#1B1E28;"><sc-for list="{{ r.pl.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+                <input type="number" min="0" aria-label="Month 1" value="{{ r.q0.value }}" sc-camel-on-change="{{ r.q0.onChange }}" style="height:36px;width:100%;box-sizing:border-box;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;"><input type="number" min="0" aria-label="Month 2" value="{{ r.q1.value }}" sc-camel-on-change="{{ r.q1.onChange }}" style="height:36px;width:100%;box-sizing:border-box;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;"><input type="number" min="0" aria-label="Month 3" value="{{ r.q2.value }}" sc-camel-on-change="{{ r.q2.onChange }}" style="height:36px;width:100%;box-sizing:border-box;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;"><input type="number" min="0" aria-label="Ready stock" value="{{ r.rs.value }}" sc-camel-on-change="{{ r.rs.onChange }}" style="height:36px;width:100%;box-sizing:border-box;border:1px solid #D5D8E0;border-radius:8px;padding:0 6px;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;">
+                <span style="font-weight:800;text-align:center;font-variant-numeric:tabular-nums;">{{ r.tot }}</span>
+                <span style="font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:{{ r.balFg }};background:{{ r.balBg }};border-radius:6px;padding:4px 0;">{{ r.bal }}</span>
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;" title="{{ r.recNote }}"><div style="display:flex;flex-direction:column;min-width:0;"><span style="font-weight:800;font-size:14px;color:#1D4F91;font-variant-numeric:tabular-nums;">{{ r.rec }}</span><span style="font-size:11px;color:{{ r.recFg }};line-height:1.25;">{{ r.recNote }}</span></div><sc-if value="{{ r.recSame }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;font-weight:800;color:#1E7A46;white-space:nowrap;">✓ used</span></sc-if><sc-if value="{{ r.recDiff }}" hint-placeholder-val="{{ true }}"><button aria-label="Use recommendation" sc-camel-on-click="{{ r.useRec }}" style="height:30px;padding:0 10px;border-radius:7px;border:1px solid #BFD0EE;background:#EEF3FC;color:#1D4F91;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Use</button></sc-if></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid #EEF0F3;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:12.5px;color:#5D6372;">{{ pfRecUse }}</span><span style="font-size:12.5px;font-weight:800;color:#B3261E;">{{ pfNoShed }}</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button sc-camel-on-click="{{ pfClose }}" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:#1B1E28;">Cancel</button>
+            <button sc-camel-on-click="{{ pfClear }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:#5D6372;">Clear months</button>
+            <button sc-camel-on-click="{{ pfUseAll }}" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #BFD0EE;background:#EEF3FC;font-weight:800;font-size:14px;cursor:pointer;color:#1D4F91;">Use recommended split for all</button>
+            <button sc-camel-on-click="{{ pfSave }}" style="height:44px;padding:0 22px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">{{ pfSaveLbl }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" style="position:fixed;inset:0;background:rgba(20,22,35,.4);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;">
+      <div style="background:#fff;border-radius:18px;width:min({{ formW }},100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(20,22,35,.25);">
+        <div style="padding:18px 22px;border-bottom:1px solid #EEF0F3;display:flex;flex-direction:column;gap:3px;">
+          <div style="font-size:20px;font-weight:800;">{{ formTitle }}</div>
+          <div style="font-size:13.5px;color:#5D6372;">{{ formSub }}</div>
+        </div>
+        <div class="mx-fgrid" style="overflow:auto;padding:18px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 16px;">
+          <sc-for list="{{ formFields }}" as="f" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;gap:6px;grid-column:{{ f.span }};">
+              <span style="font-size:{{ f.lSize }};font-weight:700;color:{{ f.lColor }};">{{ f.label }}</span>
+              <sc-if value="{{ f.isInput }}" hint-placeholder-val="{{ true }}">
+                <input type="{{ f.type }}" value="{{ f.value }}" sc-camel-on-change="{{ f.onChange }}" step="{{ f.step }}" placeholder="{{ f.ph }}" style="height:46px;border:1px solid #D5D8E0;border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:#1B1E28;">
+              </sc-if>
+              <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}">
+                <sc-raw-select aria-label="{{ f.label }}" value="{{ f.value }}" sc-camel-on-change="{{ f.onChange }}" style="height:46px;border:1px solid #D5D8E0;border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:#1B1E28;"><sc-for list="{{ f.options }}" as="op" hint-placeholder-count="6"><option value="{{ op.k }}">{{ op.l }}</option></sc-for></sc-raw-select>
+              </sc-if>
+              <sc-if value="{{ f.isChoice }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <sc-for list="{{ f.choices }}" as="c" hint-placeholder-count="3">
+                    <button sc-camel-on-click="{{ c.onClick }}" style="height:40px;padding:0 14px;border-radius:999px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13.5px;font-weight:600;cursor:pointer;">{{ c.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ f.isNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;line-height:1.45;color:{{ f.color }};background:{{ f.nbg }};padding:10px 12px;border-radius:10px;">{{ f.text }}</div></sc-if>
+              <sc-if value="{{ f.isSect }}" hint-placeholder-val="{{ false }}"><button class="mx-sect" sc-camel-on-click="{{ f.onSect }}" aria-expanded="{{ f.sArrow }}"><span style="display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;color:#1B1E28;"><span style="color:#2E2477;width:12px;">{{ f.sArrow }}</span>{{ f.sLabel }}</span><span style="font-size:12.5px;font-weight:700;color:{{ f.sFg }};background:{{ f.sBg }};padding:3px 9px;border-radius:999px;text-align:right;">{{ f.sInfo }}</span></button></sc-if>
+              <sc-if value="{{ f.isAction }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ f.onAct }}" style="align-self:flex-start;height:42px;padding:0 16px;border-radius:10px;border:1px solid #2E2477;background:#fff;color:#2E2477;font-weight:700;font-size:14px;cursor:pointer;">{{ f.actLabel }}</button></sc-if>
+              <sc-if value="{{ f.isFiles }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <sc-for list="{{ f.flist }}" as="x" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:center;gap:10px;border:1px solid #E3E6EC;border-radius:10px;padding:8px 10px;flex-wrap:wrap;">
+                      <span style="font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F0EFF9;color:#2E2477;white-space:nowrap;">{{ x.kind }}</span>
+                      <sc-if value="{{ x.href }}" hint-placeholder-val="{{ false }}"><a href="{{ x.href }}" target="_blank" rel="noopener" title="Open in a new tab" style="flex:1 1 180px;min-width:0;color:#2549A6;font-weight:700;font-size:14px;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ x.name }} ↗</a></sc-if>
+                      <sc-if value="{{ x.noHref }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ x.onOpen }}" title="Open" style="flex:1 1 180px;min-width:0;text-align:left;border:none;background:none;color:#2549A6;font-weight:700;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;">{{ x.name }}</button></sc-if>
+                      <span style="font-size:12px;color:#8A90A0;white-space:nowrap;">{{ x.meta }}</span>
+                      <sc-if value="{{ x.canDel }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ x.onDel }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-size:12.5px;font-weight:600;cursor:pointer;">Remove</button></sc-if>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ f.noFiles }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8A90A0;">No documents yet.</span></sc-if>
+                  <sc-if value="{{ f.canUpload }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px;border:1px dashed #C9CCD6;border-radius:12px;padding:12px;background:#FBFBFE;">
+                      <span style="font-size:12.5px;font-weight:700;color:#5D6372;">Upload as</span>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ f.kinds }}" as="c" hint-placeholder-count="5"><button sc-camel-on-click="{{ c.onClick }}" style="height:36px;padding:0 13px;border-radius:999px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13px;font-weight:600;cursor:pointer;">{{ c.label }}</button></sc-for></div>
+                      <input type="file" multiple="multiple" aria-label="Choose files to upload" sc-camel-on-change="{{ f.onPick }}" style="font-size:14px;">
+                      <span style="font-size:12.5px;color:{{ f.upColor }};">{{ f.upTxt }}</span>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ f.isGrid }}" hint-placeholder-val="{{ false }}">
+                <div style="overflow:auto;border:1px solid #E3E6EC;border-radius:12px;max-height:56vh;">
+                  <div style="display:grid;grid-template-columns:{{ f.gcols }};min-width:{{ f.gmin }};">
+                    <sc-for list="{{ f.ghead }}" as="h" hint-placeholder-count="4"><div style="position:sticky;top:0;z-index:1;background:#F7F8FA;padding:9px 8px;font-size:12px;font-weight:800;color:#4A5163;border-bottom:1px solid #E3E6EC;display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:{{ h.color }};flex-shrink:0;"></span>{{ h.name }}</div></sc-for>
+                    <sc-for list="{{ f.gcells }}" as="c" hint-placeholder-count="8">
+                      <div style="padding:7px 8px;border-bottom:1px solid #EEF0F3;display:flex;flex-direction:column;gap:3px;background:{{ c.bg }};">
+                        <sc-if value="{{ c.isLabel }}" hint-placeholder-val="{{ false }}"><span style="font-weight:800;font-size:14px;">{{ c.label }}</span><span style="font-size:11.5px;color:#5D6372;">{{ c.sub }}</span></sc-if>
+                        <sc-if value="{{ c.isDate }}" hint-placeholder-val="{{ false }}"><input type="date" value="{{ c.value }}" disabled="{{ c.ro }}" sc-camel-on-change="{{ c.onChange }}" style="height:36px;border:1px solid {{ c.bd }};border-radius:8px;padding:0 6px;font-size:13px;background:#fff;color:#1B1E28;width:100%;box-sizing:border-box;"><span style="font-size:11px;color:{{ c.subFg }};">{{ c.sub }}</span></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #EEF0F3;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <sc-if value="{{ formCanDelete }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ formDelete }}" style="height:46px;padding:0 16px;border-radius:10px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-weight:700;font-size:14.5px;cursor:pointer;">{{ formDeleteLabel }}</button></sc-if>
+          <div style="flex:1;"></div>
+          <sc-if value="{{ formCancelShow }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ closeForm }}" style="height:46px;padding:0 18px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:600;font-size:14.5px;cursor:pointer;">Cancel</button></sc-if>
+          <button sc-camel-on-click="{{ formSave }}" style="height:46px;padding:0 24px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;">{{ formSaveLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalReview }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" style="position:fixed;inset:0;background:rgba(20,22,35,.4);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;">
+      <div style="background:#fff;border-radius:18px;width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(20,22,35,.25);">
+        <div style="padding:18px 22px;border-bottom:1px solid #EEF0F3;">
+          <div style="font-size:20px;font-weight:800;">What will change</div>
+          <div style="font-size:13.5px;color:#5D6372;">Nothing is saved until you press Save.</div>
+        </div>
+        <div style="overflow:auto;padding:14px 22px;display:flex;flex-direction:column;gap:6px;">
+          <sc-for list="{{ diffLog }}" as="l" hint-placeholder-count="2">
+            <div style="font-size:13.5px;padding:8px 10px;background:#F7F8FA;border-radius:8px;">{{ l.txt }}</div>
+          </sc-for>
+          <div style="font-size:12px;font-weight:700;color:#8A90A0;letter-spacing:.06em;margin-top:10px;">ORDERS WITH NEW DATES</div>
+          <sc-if value="{{ diffNone }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#5D6372;">No order dates change.</div></sc-if>
+          <sc-for list="{{ diffRows }}" as="r" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 110px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #EEF0F3;font-size:13.5px;">
+              <div style="font-weight:700;">{{ r.name }}</div>
+              <div><span style="color:#8A90A0;text-decoration:line-through;">{{ r.from }}</span> → <b>{{ r.to }}</b></div>
+              <div style="font-weight:700;color:{{ r.sc }};text-align:right;">{{ r.shift }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #EEF0F3;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;">
+          <button sc-camel-on-click="{{ discardDraft }}" style="height:46px;padding:0 16px;border-radius:10px;border:1px solid #F0C9C5;background:#fff;color:#B3261E;font-weight:700;font-size:14px;cursor:pointer;">Cancel changes</button>
+          <button sc-camel-on-click="{{ closeModal }}" style="height:46px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:600;font-size:14px;cursor:pointer;">Keep editing</button>
+          <sc-if value="{{ canApply }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ applyDraft }}" style="height:46px;padding:0 22px;border-radius:10px;border:none;background:#179447;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Save</button></sc-if>
+          <sc-if value="{{ cannotApply }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8A5800;">The production manager will review and save.</span></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ phShow }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(20,22,32,.45);z-index:85;display:flex;align-items:center;justify-content:center;padding:16px;">
+      <div style="background:#fff;border-radius:14px;max-width:1100px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+        <div style="padding:18px 22px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #EEF0F3;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span style="font-size:18px;font-weight:800;">{{ phTitle }}</span><span style="display:flex;gap:6px;"><sc-for list="{{ phModes }}" as="t" hint-placeholder-count="2"><button sc-camel-on-click="{{ t.onClick }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-weight:700;font-size:13px;cursor:pointer;">{{ t.label }}</button></sc-for></span></div>
+          <div style="font-size:13px;color:#5D6372;">{{ phSum }}</div>
+        </div>
+        <div style="overflow:auto;flex:1;">
+          <div style="display:grid;grid-template-columns:minmax(180px,1.4fr) 110px 110px 150px minmax(150px,1fr) minmax(200px,1.4fr);gap:8px;padding:8px 22px;font-size:11.5px;font-weight:800;color:#5D6372;background:#F7F8FA;position:sticky;top:0;"><span>Order</span><span>Now ({{ phM }})</span><span>Suggested</span><span>Shed</span><span>Ready (testing)</span><span>Reason</span></div>
+          <sc-for list="{{ phRows }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(180px,1.4fr) 110px 110px 150px minmax(150px,1fr) minmax(200px,1.4fr);gap:8px;padding:7px 22px;border-top:1px solid #F1F2F5;font-size:13px;color:{{ r.fg }};font-variant-numeric:tabular-nums;"><span style="font-weight:700;">{{ r.cust }}</span><span>{{ r.cur }}</span><span style="font-weight:800;color:#2E2477;">{{ r.sug }}</span><span style="font-size:12.5px;">{{ r.shed }}</span><span style="font-size:12.5px;">{{ r.ready }}</span><span style="font-size:12px;color:#5D6372;">{{ r.why }}</span></div></sc-for>
+        </div>
+        <div style="padding:12px 22px;border-top:1px solid #EEF0F3;display:flex;justify-content:flex-end;gap:10px;"><button sc-camel-on-click="{{ phClose }}" style="height:42px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;font-weight:700;font-size:14px;cursor:pointer;">Cancel</button><button sc-camel-on-click="{{ phApply }}" disabled="{{ phApplyOff }}" style="height:42px;padding:0 18px;border-radius:10px;border:none;background:#2E2477;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Apply</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ dlgShow }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(20,22,32,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;">
+      <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;padding:22px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+        <div style="font-size:18px;font-weight:800;color:#1B1E28;">{{ dlgTitle }}</div>
+        <div style="font-size:14.5px;color:#3A3F4E;line-height:1.5;">{{ dlgBody }}</div>
+        <sc-if value="{{ dlgHasList }}" hint-placeholder-val="{{ false }}"><div style="max-height:260px;overflow:auto;border:1px solid #EEF0F3;border-radius:10px;"><sc-for list="{{ dlgList }}" as="x" hint-placeholder-count="3"><div style="padding:7px 12px;border-top:1px solid #F1F2F5;font-size:13.5px;color:#1B1E28;">{{ x.t }}</div></sc-for></div></sc-if>
+        <sc-if value="{{ dlgNeedShow }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:#3A3F4E;">Type {{ dlgNeed }} to continue<input aria-label="Confirmation word" value="{{ dlgTyped }}" sc-camel-on-change="{{ dlgOnType }}" style="height:40px;border:1px solid #D5D8E0;border-radius:9px;padding:0 12px;font-size:15px;"></label></sc-if>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+          <button sc-camel-on-click="{{ dlgCancel }}" style="height:42px;padding:0 16px;border-radius:10px;border:1px solid #D5D8E0;background:#fff;color:#1B1E28;font-weight:700;font-size:14px;cursor:pointer;">{{ dlgCancelLbl }}</button>
+          <sc-if value="{{ dlgHasOk }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ dlgOk }}" disabled="{{ dlgOkOff }}" style="height:42px;padding:0 18px;border-radius:10px;border:none;background:{{ dlgOkBg }};color:#fff;font-weight:800;font-size:14px;cursor:pointer;">{{ dlgOkLbl }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B1E28;color:#fff;padding:10px 12px 10px 18px;border-radius:12px;font-size:14.5px;font-weight:600;z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);">{{ toast }}<sc-if value="{{ toastUndo }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onUndo }}" style="height:40px;padding:0 16px;border-radius:9px;border:1px solid #ffffff55;background:transparent;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Undo</button></sc-if></div>
+  </sc-if>
+</sc-if>
+</div>
+</x-dc>
