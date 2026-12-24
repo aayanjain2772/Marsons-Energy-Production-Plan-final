@@ -54,7 +54,10 @@ module.exports = async (req, res) => {
       const n = await sql`SELECT count(*)::int AS n FROM app_users`;
       if (n[0].n > 0) return L.send(res, 409, { error: 'Accounts already exist. Sign in instead.' });
       const b = await L.readBody(req); const key = (process.env.PLAN_KEY || '').trim();
-      if (!key || String(b.key || '').trim() !== key) return L.send(res, 401, { error: 'Wrong data key.' });
+      // Preview deployments sit behind Vercel's own login and use their own empty database; PLAN_KEY is set for production only,
+      // so on a preview without PLAN_KEY the first owner account can be created without the key.
+      const previewOpen = L.IS_PREVIEW && !key;
+      if (!previewOpen && (!key || String(b.key || '').trim() !== key)) return L.send(res, 401, { error: 'Wrong data key.' });
       const name = String(b.name || '').trim().slice(0, 80), email = String(b.email || '').trim().toLowerCase();
       if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return L.send(res, 400, { error: 'Enter your name and a valid email.' });
       const bad = L.pwProblem(b.password); if (bad) return L.send(res, 400, { error: bad });
@@ -104,7 +107,7 @@ module.exports = async (req, res) => {
     if (op === 'saveuser' && req.method === 'POST') {
       const b = await L.readBody(req);
       const name = String(b.name || '').trim().slice(0, 80), email = String(b.email || '').trim().toLowerCase();
-      const role = String(b.role || ''), dept = role === 'dept' ? String(b.dept || '').slice(0, 40) : null;
+      const role = String(b.role || ''), dept = role === 'dept' ? String(b.dept || '').split(',').map(x => x.trim()).filter(Boolean).join(',').slice(0, 120) : null;
       if (!name) return L.send(res, 400, { error: 'Enter the person’s name.' });
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return L.send(res, 400, { error: 'Enter a valid email address.' });
       if (!VALID_ROLES.includes(role)) return L.send(res, 400, { error: 'Pick a role.' });

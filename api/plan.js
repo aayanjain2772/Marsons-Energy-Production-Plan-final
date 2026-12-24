@@ -4,15 +4,21 @@
 // PUT  /api/plan            body { version, data } -> { version } | 409 { version } | 403 { error }
 // GET  /api/plan?history=1  -> list of saved versions;  GET /api/plan?version=N -> that version (Production Head / owner)
 const L = require('./_lib');
-const DEPT_NAMES = { lv: 'LV Winding', hv: 'HV Winding', core: 'Core Assembly', cca: 'CCA', tank: 'Tank Up', oven: 'Ovening', test: 'Testing' };
+const DEPT_NAMES = { lv: 'LV Winding', hv: 'HV Winding', core: 'Core Assembly', cca: 'CCA', tankf: 'Tank Fabrication', tank: 'Tank Up', oven: 'Ovening', test: 'Testing', disp: 'Dispatch' };
 const deptName = (data, k) => (data && data.customDepts && data.customDepts[k] && (data.customDepts[k].name || data.customDepts[k])) || DEPT_NAMES[k] || k;
 // Postgres jsonb re-orders object keys, so compare with keys sorted.
 const canon = x => Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}' : JSON.stringify(x === undefined ? null : x);
 const same = (a, b) => canon(a) === canon(b);
 
 // What each role may change. Production Head and the owner may change anything.
+// Work that has started (Start or Done recorded) may never be deleted, only cancelled with a reason.
+function startedPlans(data) { const ov = (data && data.overrides) || {}, out = new Set(); Object.keys(ov).forEach(k => { const o = ov[k]; if (o && (o.aStart || o.done)) out.add(k.split('|')[0]); }); return out; }
 function checkChange(user, cur, next) {
-  if (user.is_admin || user.role === 'pm') return '';
+  if (user.is_admin || user.role === 'pm') {
+    const started = startedPlans(cur), nextIds = new Set(((next || {}).plans || []).map(p => p.id));
+    for (const id of started) if (!nextIds.has(id)) return 'Work on this order has started. Cancel it with a reason instead of deleting it.';
+    return '';
+  }
   if (user.role === 'mgmt') return 'Management accounts can view the plan but not change it.';
   if (user.role === 'view') return 'View-only accounts can see the plan but not change it.';
   const keys = new Set([...Object.keys(cur || {}), ...Object.keys(next || {})]);
@@ -20,12 +26,12 @@ function checkChange(user, cur, next) {
   if (user.role === 'sales') {
     const monthsOnly = () => { const a = { ...(cur.settings || {}) }, b = { ...(next.settings || {}) }; delete a.extraMonths; delete b.extraMonths; return same(a, b); };
     const bad = changed.filter(k => k !== 'orders' && k !== 'plans' && !(k === 'settings' && monthsOnly())); if (bad.length) return 'Sales accounts can only change orders.';
-    if (changed.includes('plans')) {
-      const A = cur.plans || [], B = next.plans || [];
-      if (A.length !== B.length) return 'Sales accounts cannot add or remove production jobs.';
-      for (const p of B) { const o = A.find(x => x.id === p.id); if (!o) return 'Sales accounts cannot add production jobs.';
-        const strip = x => { const y = { ...x }; delete y.start; delete y.target; return y; }; if (!same(strip(o), strip(p))) return 'Sales accounts can only update a job’s start and delivery dates.'; }
-    }
+    if (changed.includes('plans')) return 'Sales accounts cannot change the production plan. Production accepts Sales changes.';
+    // A planned order cannot be removed by Sales: request cancellation instead.
+    const plannedIds = new Set((cur.plans || []).map(p => p.orderId)), nextOrders = new Set((next.orders || []).map(o => o.id));
+    for (const id of plannedIds) if ((cur.orders || []).some(o => o.id === id) && !nextOrders.has(id)) return 'This order is in the production plan. Request cancellation instead of deleting it.';
+    // Sales cannot mark an order Cancelled themselves once it is planned.
+    for (const o of next.orders || []) { const was = (cur.orders || []).find(x => x.id === o.id); if (was && plannedIds.has(o.id) && o.status === 'Cancelled' && was.status !== 'Cancelled') return 'Production accepts cancellations.'; }
     return '';
   }
   if (user.role === 'dept') {
@@ -35,7 +41,8 @@ function checkChange(user, cur, next) {
       if (same(A[k], B[k])) continue;
       const [pid, , stage] = k.split('|'); const plan = (next.plans || []).find(p => p.id === pid) || (cur.plans || []).find(p => p.id === pid);
       const st = plan && (plan.stages || []).find(s => s.key === stage);
-      if (!st || st.dept !== user.dept) return 'You can only update ' + deptName(next, user.dept) + ' work.';
+      const mine = String(user.dept || '').split(',').map(x => x.trim()).filter(Boolean);
+      if (!st || !mine.includes(st.dept)) return 'You can only update ' + mine.map(k => deptName(next, k)).join(', ') + ' work.';
     }
     return '';
   }
