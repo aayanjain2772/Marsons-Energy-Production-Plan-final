@@ -29,7 +29,7 @@ const rwToken = () => process.env.BLOB_READ_WRITE_TOKEN || (Object.entries(proce
 const auth = () => { const t = rwToken(); return t ? { token: t } : {}; };
 
 // Only paths this app created are allowed: orders/<id>/<file>
-const okPath = p => typeof p === 'string' && /^orders\/[A-Za-z0-9_-]{1,40}\/[^/]{1,200}$/.test(p) && !p.includes('..');
+const okPath = p => typeof p === 'string' && (L.BLOB_PREFIX ? p.startsWith(L.BLOB_PREFIX) : !p.startsWith('preview/')) && /^(preview\/)?orders\/[A-Za-z0-9_-]{1,40}\/[^/]{1,200}$/.test(p) && !p.includes('..');
 const safeName = n => String(n || 'file').normalize('NFKD').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '_').replace(/^\.+/, '').slice(-120) || 'file';
 
 module.exports = async (req, res) => {
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
       const b = await readBody(req);
       const oid = String(b.orderId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
       if (!oid) return send(res, 400, { error: 'orderId missing' });
-      const path = 'orders/' + oid + '/' + Date.now().toString(36) + '-' + safeName(b.name);
+      const path = L.BLOB_PREFIX + 'orders/' + oid + '/' + Date.now().toString(36) + '-' + safeName(b.name);
       const token = await issueSignedToken({ pathname: path, operations: ['put'], maximumSizeInBytes: MAX_BYTES, validUntil: Date.now() + 15 * 60 * 1000, ...auth() });
       const { presignedUrl } = await presignUrl(token, { operation: 'put', pathname: path, access: 'private', maximumSizeInBytes: MAX_BYTES, addRandomSuffix: false, allowOverwrite: false, validUntil: Date.now() + 15 * 60 * 1000 });
       return send(res, 200, { putUrl: presignedUrl, path });

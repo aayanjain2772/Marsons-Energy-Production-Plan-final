@@ -3,8 +3,23 @@
 const crypto = require('crypto');
 const { neon } = require('@neondatabase/serverless');
 
-const url = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL || process.env.NEON_POSTGRES_URL || process.env.POSTGRES_URL;
+const liveUrl = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL || process.env.NEON_POSTGRES_URL || process.env.POSTGRES_URL;
+// Preview deployments never touch live data: they use their own database (created on first use) on the same Neon server,
+// and their own folder in Blob storage. If that database cannot be created, the preview refuses to start.
+const IS_PREVIEW = process.env.VERCEL_ENV === 'preview';
+const PREVIEW_DB = (process.env.PREVIEW_DB_NAME || 'mepl_preview').replace(/[^a-z0-9_]/gi, '');
+const BLOB_PREFIX = IS_PREVIEW ? 'preview/' : '';
+function previewUrl(u) { try { const x = new URL(u); x.pathname = '/' + PREVIEW_DB; return x.toString(); } catch (e) { return null; } }
+const url = IS_PREVIEW ? (process.env.PREVIEW_DATABASE_URL || (liveUrl && previewUrl(liveUrl))) : liveUrl;
 let sql = url ? neon(url) : null;
+let previewReady = !IS_PREVIEW || !!process.env.PREVIEW_DATABASE_URL;
+async function ensurePreviewDb() {
+  if (previewReady) return;
+  const admin = neon(liveUrl);
+  const have = await admin`SELECT 1 FROM pg_database WHERE datname = ${PREVIEW_DB}`;
+  if (!have.length) await admin.query('CREATE DATABASE ' + PREVIEW_DB);
+  previewReady = true;
+}
 const COOKIE = 'mepl_s';
 const SESSION_DAYS = 30;
 const ROLES = { pm: 'Production Head', dept: 'Supervisor', sales: 'Sales Team', mgmt: 'Management', view: 'Others' };
@@ -13,6 +28,7 @@ let ready = null;
 function setup() {
   if (!sql) throw new Error('Database is not connected (NEON_DATABASE_URL missing).');
   if (!ready) ready = (async () => {
+    if (IS_PREVIEW) { await ensurePreviewDb(); const r = await sql`SELECT current_database() AS db`; if (r[0].db !== PREVIEW_DB && !process.env.PREVIEW_DATABASE_URL) throw new Error('Preview is not on its own database; refusing to start.'); }
     await sql`CREATE TABLE IF NOT EXISTS plan (id int PRIMARY KEY, version int NOT NULL, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now())`;
     await sql`CREATE TABLE IF NOT EXISTS plan_history (id bigserial PRIMARY KEY, version int NOT NULL, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now(), who text)`;
     await sql`CREATE INDEX IF NOT EXISTS plan_history_saved ON plan_history (saved_at)`;
@@ -89,4 +105,4 @@ async function endSession(req, res) {
 }
 const canManageUsers = u => !!u && (u.is_admin || u.role === 'pm');
 
-module.exports = { sql, _setSql: x => { sql = x; module.exports.sql = x; ready = null; }, setup, send, readBody, hashPw, checkPw, pwProblem, sha256, rand, newId, startSession, currentUser, endSession, publicUser, who, ROLES, canManageUsers };
+module.exports = { IS_PREVIEW, BLOB_PREFIX, sql, _setSql: x => { sql = x; module.exports.sql = x; ready = null; }, setup, send, readBody, hashPw, checkPw, pwProblem, sha256, rand, newId, startSession, currentUser, endSession, publicUser, who, ROLES, canManageUsers };
