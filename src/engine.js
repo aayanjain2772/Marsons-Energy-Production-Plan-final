@@ -158,7 +158,7 @@ function sampleSeed(){
  const mk=(a,b)=>{const r={};STAGES.filter(s=>!UNLIMITED[s.key]).forEach((s,i)=>r[s.key]={m:a[i],ops:b[i]});return r};
  const d={v:7,orders,plans,customDepts:{},
   resources:{s1:mk([3,4,2,3,2,2,1],[6,8,4,5,4,2,3]),s2:mk([3,3,2,2,2,2,1],[6,6,4,4,4,2,3]),e17:mk([3,4,2,2,2,2,2],[6,8,4,4,4,2,3])},
-  shedCap:{s1:180,s2:120,e17:60},
+  shedCap:{s1:87.5,s2:58.5,e17:29},
   settings:{week:6,shifts:1,target:85,rules:{mva:10,big:'s2',small:'s1'},infoFields:[],holidays:[{date:'2026-12-25',name:'Christmas'},{date:'2027-01-26',name:'Republic Day'},{date:'2027-03-04',name:'Holi'}]},
   overrides:{},
   perms:{sales:{sales:true,prod:false,progress:false,setup:false},pm:{sales:true,prod:true,progress:true,setup:true},dept:{sales:false,prod:false,progress:true,setup:false},mgmt:{sales:false,prod:false,progress:false,setup:false}},
