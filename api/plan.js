@@ -13,10 +13,23 @@ const same = (a, b) => canon(a) === canon(b);
 // What each role may change. Production Head and the owner may change anything.
 // Work that has started (Start or Done recorded) may never be deleted, only cancelled with a reason.
 function startedPlans(data) { const ov = (data && data.overrides) || {}, out = new Set(); Object.keys(ov).forEach(k => { const o = ov[k]; if (o && (o.aStart || o.done)) out.add(k.split('|')[0]); }); return out; }
+// The sales plan belongs to the sales department: production may not change, add or delete its orders.
+// Production may accept a cancellation (status), attach documents, and add its own orders (marked src: 'prod').
+const SALES_FIELDS = ['cust', 'rating', 'qty', 'pri', 'delivery', 'kv', 'month', 'utility', 'epc', 'type', 'material', 'phase', 'bis', 'poNo', 'poDate'];
+function salesPlanFrozen(cur, next) {
+  const A = new Map(((cur || {}).orders || []).map(o => [o.id, o])), B = new Map(((next || {}).orders || []).map(o => [o.id, o]));
+  for (const [id, a] of A) { if (a.src === 'prod') continue; const b = B.get(id);
+    if (!b) return 'Orders in the sales plan are removed by the sales department, not by production.';
+    if (b.src === 'prod') { if (/added by production/i.test(a.remarks || '')) continue; return 'A sales order cannot be marked as added by production.'; }
+    for (const k of SALES_FIELDS) if (!same(a[k], b[k])) return 'The sales plan is frozen for production. Ask the sales department to change ' + k + ' on ' + (a.cust || 'this order') + '.'; }
+  for (const [id, b] of B) if (!A.has(id) && b.src !== 'prod') return 'Orders added by production are marked “Added by production head”.';
+  return '';
+}
 function checkChange(user, cur, next) {
   if (user.is_admin || user.role === 'pm') {
     const started = startedPlans(cur), nextIds = new Set(((next || {}).plans || []).map(p => p.id));
     for (const id of started) if (!nextIds.has(id)) return 'Work on this order has started. Cancel it with a reason instead of deleting it.';
+    if (user.role === 'pm') { const e = salesPlanFrozen(cur, next); if (e) return e; }
     return '';
   }
   if (user.role === 'mgmt') return 'Management accounts can view the plan but not change it.';
@@ -27,6 +40,7 @@ function checkChange(user, cur, next) {
     const monthsOnly = () => { const a = { ...(cur.settings || {}) }, b = { ...(next.settings || {}) }; delete a.extraMonths; delete b.extraMonths; return same(a, b); };
     const bad = changed.filter(k => k !== 'orders' && k !== 'plans' && !(k === 'settings' && monthsOnly())); if (bad.length) return 'Sales accounts can only change orders.';
     if (changed.includes('plans')) return 'Sales accounts cannot change the production plan. Production accepts Sales changes.';
+    for (const a of cur.orders || []) { if (a.src !== 'prod') continue; const b = (next.orders || []).find(x => x.id === a.id); if (!b || !same(a, b)) return 'Orders added by the production head are managed in Production Inputs.'; }
     // A planned order cannot be removed by Sales: request cancellation instead.
     const plannedIds = new Set((cur.plans || []).map(p => p.orderId)), nextOrders = new Set((next.orders || []).map(o => o.id));
     for (const id of plannedIds) if ((cur.orders || []).some(o => o.id === id) && !nextOrders.has(id)) return 'This order is in the production plan. Request cancellation instead of deleting it.';

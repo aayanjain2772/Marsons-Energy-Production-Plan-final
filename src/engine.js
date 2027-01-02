@@ -56,6 +56,18 @@ function buildCal(st,lastMonth){const out=[];const hol=new Set((st.holidays||[])
 
 const BANDS=[['p1','Up to 3 MVA'],['p2','3 to 8 MVA'],['p3','8 to 15 MVA'],['p4','15 MVA and above'],['d1','Distribution · up to 100 kVA'],['d2','Distribution · above 100 kVA']];
 const BAND_DEF={d1:[1,2,1,1,1,1,1,1,0.5],d2:[1.5,2.5,1,1.5,1,1,1,1,0.5],p4:[2,3,1,3,2,2,2,1,1],p3:[1.5,2.5,1,2,1.5,1.5,2,1,0.5],p2:[1,1.5,0.5,1.5,1,1,1.5,0.5,0.5],p1:[0.5,1,0.5,1,1,0.5,1,0.5,0.5]};
+// How many transformers a process can make in a day, per rating band (set in Stage days). Built-in values come from the old stage days (1 ÷ days).
+// Starting values: C-13 has 5 LV winding machines (4 strip & disc + 1 foil), 4 HV winding machines, the VPD oven for large jobs and 2 ovens for jobs up to 10 MVA.
+// Other processes use the earlier crew sizes. Value = how many at once × (1 ÷ days per transformer), rounded.
+// Distribution (E-17) works in lots of about 25, so its starting value is 25 ÷ days per lot.
+const AT_ONCE={c13:{lv:5,hv:4,core:4,cca:5,tankf:10,tank:4,oven:1,test:2,disp:10},e17:{lv:3,hv:4,core:2,cca:2,tankf:10,tank:2,oven:2,test:2,disp:10}};
+const rnd=v=>v>=1?Math.round(v*2)/2:Math.round(v*100)/100;
+const PER_DAY_DEF={};BANDS.forEach(([b])=>{const u=b[0]==='d'?'e17':'c13';PER_DAY_DEF[b]={};STAGES.forEach((st,i)=>{let n=AT_ONCE[u][st.key]||1;if(st.key==='oven'&&u==='c13')n=(b==='p1'||b==='p2')?2:1;if(u==='e17')n=25;const days=BAND_DEF[b][i];PER_DAY_DEF[b][st.key]=days>0?rnd(n/days):0})});PER_DAY_DEF.p4.tank=1.33;BANDS.forEach(([b])=>{['lv','hv'].forEach(k=>{PER_DAY_DEF[b][k]=rnd(PER_DAY_DEF[b][k]*3)})});
+// What each process counts: LV/HV in coils (3 per 3-phase transformer, 1 per single phase); the rest per transformer (core, tank, etc.).
+const UNIT_OF={lv:['coil','coils'],hv:['coil','coils'],core:['core','cores'],cca:['core-coil assembly','core-coil assemblies'],tankf:['tank','tanks'],tank:['transformer tanked up','transformers tanked up'],oven:['transformer in the oven','transformers in the oven'],test:['transformer tested','transformers tested'],disp:['transformer dispatched','transformers dispatched']};
+const perTOf=(key,o)=>(key==='lv'||key==='hv')?(String((o&&o.phase)||'3')==='1'?1:3):1; // owner: tank up of a 17.6 MVA takes about 3/4 day
+function perDayOf(d,band,key,fallbackDays){const x=(((d&&d.settings)||{}).perDayU||{})[band]||{};if(x[key]!=null&&x[key]!==''&&!isNaN(+x[key]))return Math.max(0,+x[key]);if(PER_DAY_DEF[band]&&PER_DAY_DEF[band][key]!=null)return PER_DAY_DEF[band][key];const days=+fallbackDays||1;return days>0?Math.round(100/days)/100:0}
+const laneOf=sh=>sh==='e17'?'e17':'c13';
 function bandOf(m,type){return type==='Distribution'?(m<=0.1?'d1':'d2'):m>=15?'p4':m>=8?'p3':m>=3?'p2':'p1'}
 function stdDays(m,type,std){const b=bandOf(m,type);const x=std&&std[b]||{};return STAGES.map((st,i)=>x[st.key]!=null&&x[st.key]!==''&&!isNaN(+x[st.key])?+x[st.key]:BAND_DEF[b][i])}
 function defaultStages(m,type,std){
@@ -73,7 +85,7 @@ function newPlan(o,seq,std){const m=mva(o.rating);const dist=o.type==='Distribut
 function schedule(d){
  const MS=monthsFor(d);const cal=buildCal(d.settings,MS[MS.length-1]);const T=s=>Math.min(lb(cal,s),cal.length-1);
  const today=todayISO();const todayI=lb(cal,today);
- const mach={};const getM=(sh,dp)=>{const k=sh+'|'+dp;if(!mach[k])mach[k]=Array.from({length:machinesOf(d,sh,dp)},()=>0);return mach[k]};
+ const mach={};const getM=(sh,dp)=>{const k=laneOf(sh)+'|'+dp;if(!mach[k])mach[k]=[0];return mach[k]};
  const orders={};d.orders.forEach(o=>orders[o.id]=o);
  const plans=d.plans.filter(p=>orders[p.orderId]).slice().sort((a,b)=>(a.month<b.month?-1:a.month>b.month?1:0)||((+a.seq||0)-(+b.seq||0)));
  const tasks=[],P={},byId={};
@@ -85,16 +97,18 @@ function schedule(d){
   // Only quantities with a month are scheduled. Lots are built inside each month and never cross months (110 → 4×25 + 1×10).
   const lots=[];MQ.forEach(k=>{let n=Math.max(0,Math.round(+p.mq[k]));while(n>0){const t=Math.min(batch,n);lots.push({m:k,n:t});n-=t}});
   const qty=lots.reduce((a,l)=>a+l.n,0),jobs=lots.length;
+  const band=bandOf(mva(o.rating),o.type);
   const mStart=(MQ0(p)?monthAdd(MQ0(p),-1):p.month)+'-01';const earliest=T(p.start||(p.added&&p.added>mStart?p.added:mStart));const units=[],pTasks=[];
   const unitMonth=u=>lots[u]?lots[u].m:null;const tp=p.tp||{};
   const uEarly=u=>{const x=p.ustart&&p.ustart[u];if(x)return T(x);const m=unitMonth(u);return m?Math.max(earliest,T(monthAdd(m,-1)+'-01')):earliest};
   const runUnit=(u,shed,commit)=>{const earliest=uEarly(u);const ends={},uT=[],loc={};const uIn=lots[u]?lots[u].n:0;
-   const getL=dp=>{const k=shed+'|'+dp;if(!loc[k])loc[k]=commit?getM(shed,dp):getM(shed,dp).slice();return loc[k]};
+   const getL=dp=>{const k=laneOf(shed)+'|'+dp;if(!loc[k])loc[k]=commit?getM(shed,dp):getM(shed,dp).slice();return loc[k]};
    for(const s of order){const id=p.id+'|'+u+'|'+s.key;const ov=d.overrides[id]||{};
     if(ov.skip){let r0=earliest;depsOf(s.key).forEach(k=>{if(ends[k]!=null&&ends[k]>r0)r0=ends[k]});ends[s.key]=r0;continue}
-    const dur=Math.max(0.1,+s.days||0)+(+ov.delay||0);
+    const rate=perDayOf(d,band,s.key,s.days)/perTOf(s.key,o);if(!(rate>0)){let r0=earliest;depsOf(s.key).forEach(k=>{if(ends[k]!=null&&ends[k]>r0)r0=ends[k]});ends[s.key]=r0;continue}
+    const dur=Math.max(0.05,(uIn||1)/rate)+(+ov.delay||0);
     let ready=Math.max(earliest,ov.done?0:todayI);depsOf(s.key).forEach(k=>{if(ends[k]!=null&&ends[k]>ready)ready=ends[k]});
-    const ms=getL(s.dept);let need=Math.max(1,Math.round(+s.need||1));if(ms.length&&need>ms.length)need=ms.length;
+    const ms=getL(s.dept);let need=1;
     let st,en,ch=[],fixed=false,un=false,paused=false;
     if(ov.aStart){st=(ov.aSx!=null&&cal[Math.floor(ov.aSx+1e-9)]===ov.aStart)?ov.aSx:T(ov.aStart);en=ov.done&&ov.aEnd?((ov.aEx!=null&&cal[Math.max(0,Math.ceil(ov.aEx-1e-9)-1)]===ov.aEnd)?ov.aEx:Math.max(st+0.1,T(ov.aEnd)+1)):Math.max(st+dur,ov.done?0:todayI+1);fixed=true}
     else if(ov.pin){st=Math.max(T(ov.pin),todayI);en=st+dur;fixed=true}
@@ -134,8 +148,8 @@ function schedule(d){
 }
 
 function util(S,d,mk){const w0=S.T(mk+'-01'),w1=S.T(nextMonth(mk)+'-01'),days=Math.max(1,w1-w0),used={};
- S.tasks.forEach(t=>{if(t.paused||t.unassigned)return;const o=Math.min(t.e,w1)-Math.max(t.s,w0);if(o>0){const k=t.shed+'|'+t.dept;used[k]=(used[k]||0)+o*(t.need||1)}});
- const cell=(sh,dp)=>{const m=machinesOf(d,sh,dp),b=installedOf(d,sh,dp),u=used[sh+'|'+dp]||0,a=m*days,ab=b*days;return {used:u,avail:a,pct:a?u/a*100:(u?999:0),m,base:b,availBase:ab,pctBase:ab?u/ab*100:(u?999:0)}};
+ S.tasks.forEach(t=>{if(t.paused||t.unassigned)return;const o=Math.min(t.e,w1)-Math.max(t.s,w0);if(o>0){const k=laneOf(t.shed)+'|'+t.dept;used[k]=(used[k]||0)+o}});
+ const cell=(sh,dp)=>{const u=used[laneOf(sh)+'|'+dp]||0,a=days;return {used:u,avail:a,pct:a?u/a*100:(u?999:0),m:1,base:1,availBase:a,pctBase:a?u/a*100:(u?999:0)}};
  return {days,cell,w0,w1}}
 
 function progress(S,d){const out={};d.orders.forEach(o=>out[o.id]={qty:+o.qty||0,planned:0,done:0,started:0});
@@ -158,7 +172,7 @@ function sampleSeed(){
  const mk=(a,b)=>{const r={};STAGES.filter(s=>!UNLIMITED[s.key]).forEach((s,i)=>r[s.key]={m:a[i],ops:b[i]});return r};
  const d={v:7,orders,plans,customDepts:{},
   resources:{s1:mk([3,4,2,3,2,2,1],[6,8,4,5,4,2,3]),s2:mk([3,3,2,2,2,2,1],[6,6,4,4,4,2,3]),e17:mk([3,4,2,2,2,2,2],[6,8,4,4,4,2,3])},
-  shedCap:{s1:180,s2:120,e17:60},
+  shedCap:{s1:87.5,s2:58.5,e17:29},
   settings:{week:6,shifts:1,target:85,rules:{mva:10,big:'s2',small:'s1'},infoFields:[],holidays:[{date:'2026-12-25',name:'Christmas'},{date:'2027-01-26',name:'Republic Day'},{date:'2027-03-04',name:'Holi'}]},
   overrides:{},
   perms:{sales:{sales:true,prod:false,progress:false,setup:false},pm:{sales:true,prod:true,progress:true,setup:true},dept:{sales:false,prod:false,progress:true,setup:false},mgmt:{sales:false,prod:false,progress:false,setup:false}},
@@ -169,7 +183,7 @@ function sampleSeed(){
  return d}
 
 function seed(){const d=sampleSeed();d.orders=[];d.plans=[];d.overrides={};d.baselines={};d.settings.holidays=(d.settings.holidays||[]).filter(h=>h.date>=todayISO());d.history=[{t:new Date().toISOString(),who:'System',what:'Fresh start - empty plan from '+todayISO()}];return d}
-window.MarsonsEngine={sample:sampleSeed,UNLIMITED,KIND,deptKind,STAGES,BANDS,BAND_DEF,bandOf,stdDays,SHEDS,MONTHS,monthsFor,monthAdd,monthRange,installedOf,progress,snapshot,ST,CUSTOM_COLORS,todayISO,ratingBoth,addDays,nextMonth,prevMonth,mLabel,fmt,fmtS,fmtL,wdShort,mva,lb,shortCust,shedName,deptName,deptColor,depts,machinesOf,buildCal,defaultStages,defaultShed,newPlan,schedule,util,seed};
+window.MarsonsEngine={perDayOf,perTOf,UNIT_OF,laneOf,PER_DAY_DEF,sample:sampleSeed,UNLIMITED,KIND,deptKind,STAGES,BANDS,BAND_DEF,bandOf,stdDays,SHEDS,MONTHS,monthsFor,monthAdd,monthRange,installedOf,progress,snapshot,ST,CUSTOM_COLORS,todayISO,ratingBoth,addDays,nextMonth,prevMonth,mLabel,fmt,fmtS,fmtL,wdShort,mva,lb,shortCust,shedName,deptName,deptColor,depts,machinesOf,buildCal,defaultStages,defaultShed,newPlan,schedule,util,seed};
 })();
 
 // Marsons Energy — three-way merge used to combine edits from several tablets.
